@@ -1,6 +1,6 @@
 ---
 name: feature-modification-planner
-description: Guide developers through planning and executing complex feature modifications on existing projects. Creates structured modification proposals documenting existing flows, change points, and test plans before any code changes. Use when modifying existing features, refactoring code, planning complex code changes, or when the user mentions feature modification, functionality change, code refactoring plan, or modification proposal.
+description: Guide developers through planning and executing complex feature modifications on existing projects. Creates structured modification proposals documenting existing flows, change points, and test plans before any code changes. Use when modifying existing features, refactoring code, planning complex code changes, or when the user mentions 功能修改、feature modification、修改功能、functionality change、code refactoring plan, or modification proposal. When the user's request is a 功能修改 or similar phrasing (e.g. 修改功能、改一下XX功能), proactively ask whether to follow this Skill and write a modification plan first before any code changes.
 ---
 
 # Feature Modification Planner
@@ -10,6 +10,21 @@ description: Guide developers through planning and executing complex feature mod
 ## 核心原则
 
 **方案先行，代码后行** —— 在用户明确表示"请按方案进行代码修改"或类似确认语句之前，所有交互仅限于方案的讨论与完善，绝不进行任何代码修改。
+
+## 触发条件与主动询问
+
+**触发条件**：当用户表述属于以下任一情况时，本 Skill 视为相关并应被使用或提示：
+
+- **功能修改**、**修改功能**、改 XX 功能、功能变更、需求变更
+- 修改现有功能、refactoring、重构、代码重构计划
+- feature modification、functionality change、modification proposal、修改方案
+
+**主动询问**：若用户请求为「功能修改」或上述类似表述（如「修改功能」「需要进行功能修改」「改一下XX功能」），**先不要直接开始分析或改代码**，应主动询问用户：
+
+> 本次属于功能修改类需求。是否先按「方案先行」流程进行修改方案拟写与确认，再根据您的确认执行代码修改？若需要，我会先做需求理解与现有功能分析，输出方案文档到 `docs/` 供您审阅，待您确认后再动代码。
+
+- 用户回答**需要 / 是 / 按方案来**等 → 按本 Skill 工作流程从阶段一开始执行（方案拟写 → 讨论 → 确认后再改代码）。
+- 用户回答**不需要 / 直接改**等 → 可按用户要求直接进行代码修改，不再强制走方案流程。
 
 ## 工作流程
 
@@ -267,7 +282,8 @@ description: Guide developers through planning and executing complex feature mod
 
 | 用户表述类型 | 判断结果 | agent 行为 |
 |-------------|----------|-----------|
-| "帮我改一下XX功能" | 需求提出 | 进入阶段一，开始分析 |
+| "功能修改" / "修改功能" / "需要进行功能修改" 等 | 功能修改类需求 | **先主动询问**：是否先按本 Skill 进行方案拟写与确认，再改代码；根据用户选择进入阶段一或直接改代码 |
+| "帮我改一下XX功能"（用户已确认走方案流程） | 需求提出 | 进入阶段一，开始分析 |
 | "这个方案XX地方不太对" | 方案讨论 | 修订方案，不改代码 |
 | "改动点3能不能换个方式" | 方案讨论 | 调整方案，不改代码 |
 | "我觉得还需要考虑XX" | 方案补充 | 完善方案，不改代码 |
