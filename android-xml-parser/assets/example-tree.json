@@ -1,0 +1,232 @@
+{
+  "apps": {
+    "taobao": {
+      "name": "淘宝",
+      "root_id": "taobao_home"
+    },
+    "wechat": {
+      "name": "微信",
+      "root_id": "wechat_home"
+    }
+  },
+  "nodes": {
+    "taobao_home": {
+      "id": "taobao_home",
+      "app_id": "taobao",
+      "type": "page",
+      "parent_id": null,
+      "children_ids": [
+        "taobao_search_element",
+        "taobao_cart_element",
+        "taobao_profile_element"
+      ],
+      "locator": {
+        "default": {
+          "activity": "com.taobao.tao.welcome.Welcome",
+          "package": "com.taobao.taobao"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "淘宝首页",
+        "stable": true,
+        "fail_count": 0,
+        "covered": true
+      }
+    },
+    "taobao_search_element": {
+      "id": "taobao_search_element",
+      "app_id": "taobao",
+      "type": "element",
+      "parent_id": "taobao_home",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "resource_id": "com.taobao.taobao:id/home_search",
+          "content_desc": "搜索"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "搜索框入口",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "taobao_cart_element": {
+      "id": "taobao_cart_element",
+      "app_id": "taobao",
+      "type": "element",
+      "parent_id": "taobao_home",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "text": "购物车"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "购物车入口",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "taobao_profile_element": {
+      "id": "taobao_profile_element",
+      "app_id": "taobao",
+      "type": "element",
+      "parent_id": "taobao_home",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "text": "我的淘宝"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "个人中心入口，点击后进入个人中心页面",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "taobao_setting_page": {
+      "id": "taobao_setting_page",
+      "app_id": "taobao",
+      "type": "page",
+      "parent_id": "taobao_home",
+      "children_ids": [
+        "setting_logout_element",
+        "setting_about_element"
+      ],
+      "locator": {
+        "default": {
+          "resource_id": "com.taobao.taobao:id/setting_container",
+          "activity": ".setting.SettingActivity",
+          "class": "android.widget.FrameLayout",
+          "package": "com.taobao.taobao"
+        }
+      },
+      "back": {
+        "strategy": "button",
+        "locator": {
+          "text": "返回",
+          "resource_id": "com.taobao.taobao:id/back_button"
+        }
+      },
+      "meta": {
+        "description": "设置页面，包含账号安全、隐私设置等选项",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "setting_logout_element": {
+      "id": "setting_logout_element",
+      "app_id": "taobao",
+      "type": "element",
+      "parent_id": "taobao_setting_page",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "resource_id": "com.taobao.taobao:id/logout_btn",
+          "text": "退出登录",
+          "class": "android.widget.Button",
+          "clickable": true
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "退出登录按钮",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "setting_about_element": {
+      "id": "setting_about_element",
+      "app_id": "taobao",
+      "type": "element",
+      "parent_id": "taobao_setting_page",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "resource_id": "com.taobao.taobao:id/about_btn",
+          "text": "关于",
+          "class": "android.widget.TextView",
+          "clickable": true
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "关于页面入口",
+        "stable": true,
+        "fail_count": 0,
+        "covered": false
+      }
+    },
+    "wechat_home": {
+      "id": "wechat_home",
+      "app_id": "wechat",
+      "type": "page",
+      "parent_id": null,
+      "children_ids": [
+        "wechat_chat_element",
+        "wechat_contacts_element",
+        "wechat_discover_element",
+        "wechat_me_element"
+      ],
+      "locator": {
+        "default": {
+          "package": "com.tencent.mm",
+          "activity": ".ui.LauncherUI"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "微信首页",
+        "stable": true,
+        "fail_count": 0,
+        "covered": true
+      }
+    },
+    "wechat_chat_element": {
+      "id": "wechat_chat_element",
+      "app_id": "wechat",
+      "type": "element",
+      "parent_id": "wechat_home",
+      "children_ids": [],
+      "locator": {
+        "default": {
+          "text": "微信",
+          "resource_id": "com.tencent.mm:id/tab_button_0"
+        }
+      },
+      "back": {
+        "strategy": "none"
+      },
+      "meta": {
+        "description": "微信聊天标签页入口",
+        "stable": true,
+        "fail_count": 0,
+        "covered": true
+      }
+    }
+  }
+}

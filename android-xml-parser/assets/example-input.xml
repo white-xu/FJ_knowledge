@@ -1,0 +1,204 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<hierarchy>
+  <node resource-id="com.taobao.taobao:id/main_container"
+        class="android.widget.FrameLayout"
+        package="com.taobao.taobao"
+        checkable="false"
+        clickable="false"
+        enabled="true"
+        focusable="false"
+        focused="false"
+        scrollable="false"
+        long-clickable="false"
+        password="false"
+        selected="false"
+        bounds="[0,0][1080,2400]">
+
+    <!-- 标题栏 -->
+    <node resource-id="com.taobao.taobao:id/title_bar"
+          class="android.widget.RelativeLayout"
+          package="com.taobao.taobao"
+          checkable="false"
+          clickable="false"
+          enabled="true"
+          focusable="false"
+          focused="false"
+          scrollable="false"
+          long-clickable="false"
+          password="false"
+          selected="false"
+          bounds="[0,0][1080,168]">
+
+      <node text="设置"
+            resource-id="com.taobao.taobao:id/title_text"
+            class="android.widget.TextView"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="false"
+            enabled="true"
+            focusable="false"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            bounds="[48,68][258,124]"/>
+
+      <node text="返回"
+            resource-id="com.taobao.taobao:id/back_button"
+            class="android.widget.TextView"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="true"
+            enabled="true"
+            focusable="true"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            content-desc="Navigate up"
+            bounds="[0,68][48,124]"/>
+    </node>
+
+    <!-- 设置列表 -->
+    <node resource-id="com.taobao.taobao:id/setting_list"
+          class="androidx.recyclerview.widget.RecyclerView"
+          package="com.taobao.taobao"
+          checkable="false"
+          clickable="false"
+          enabled="true"
+          focusable="false"
+          focused="false"
+          scrollable="true"
+          long-clickable="false"
+          password="false"
+          selected="false"
+          bounds="[0,168][1080,2400]">
+
+      <!-- 账号与安全 -->
+      <node text="账号与安全"
+            resource-id="com.taobao.taobao:id/account_security"
+            class="android.widget.LinearLayout"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="true"
+            enabled="true"
+            focusable="true"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            bounds="[0,168][1080,264]">
+
+        <node text="管理账号安全设置"
+              class="android.widget.TextView"
+              package="com.taobao.taobao"
+              checkable="false"
+              clickable="false"
+              enabled="true"
+              focusable="false"
+              focused="false"
+              scrollable="false"
+              long-clickable="false"
+              password="false"
+              selected="false"
+              bounds="[96,200][500,232]"/>
+
+        <node resource-id="com.taobao.taobao:id/arrow_icon"
+              class="android.widget.ImageView"
+              package="com.taobao.taobao"
+              checkable="false"
+              clickable="false"
+              enabled="true"
+              focusable="false"
+              focused="false"
+              scrollable="false"
+              long-clickable="false"
+              password="false"
+              selected="false"
+              content-desc="More"
+              bounds="[1032,206][1056,230]"/>
+      </node>
+
+      <!-- 隐私设置 -->
+      <node text="隐私设置"
+            resource-id="com.taobao.taobao:id/privacy_setting"
+            class="android.widget.LinearLayout"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="true"
+            enabled="true"
+            focusable="true"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            bounds="[0,264][1080,360]">
+
+        <node text="管理个人隐私信息"
+              class="android.widget.TextView"
+              package="com.taobao.taobao"
+              checkable="false"
+              clickable="false"
+              enabled="true"
+              focusable="false"
+              focused="false"
+              scrollable="false"
+              long-clickable="false"
+              password="false"
+              selected="false"
+              bounds="[96,296][500,328]"/>
+      </node>
+
+      <!-- 通知设置 -->
+      <node text="通知设置"
+            resource-id="com.taobao.taobao:id/notification_setting"
+            class="android.widget.LinearLayout"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="true"
+            enabled="true"
+            focusable="true"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            bounds="[0,360][1080,456]">
+
+        <node text="设置消息通知偏好"
+              class="android.widget.TextView"
+              package="com.taobao.taobao"
+              checkable="false"
+              clickable="false"
+              enabled="true"
+              focusable="false"
+              focused="false"
+              scrollable="false"
+              long-clickable="false"
+              password="false"
+              selected="false"
+              bounds="[96,392][500,424]"/>
+      </node>
+
+      <!-- 退出登录 -->
+      <node text="退出登录"
+            resource-id="com.taobao.taobao:id/logout_btn"
+            class="android.widget.Button"
+            package="com.taobao.taobao"
+            checkable="false"
+            clickable="true"
+            enabled="true"
+            focusable="true"
+            focused="false"
+            scrollable="false"
+            long-clickable="false"
+            password="false"
+            selected="false"
+            bounds="[48,2280][1032,2376]"/>
+    </node>
+  </node>
+</hierarchy>
