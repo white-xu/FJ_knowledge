@@ -1,0 +1,23 @@
+{
+  "skill_name": "library-release",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "帮我发布 fjbasemodule 库，版本号升到 1.2.50",
+      "expected_output": "完成编译检查、更新 fjbasemodule/gradle.properties 中的 VERSION 为 1.2.50、在 fjbasemodule/README.md 顶部插入新版本更新记录、执行 git commit",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "fjcellular 库发版",
+      "expected_output": "询问或确认版本号，完成编译检查、更新 fjcellular/gradle.properties 版本号、更新 fjcellular/README.md 更新日志、执行 git commit",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "帮我把 fjwidget 模块提交发布，这次主要是修复了列表滚动卡顿的问题，还有优化了标题栏的样式",
+      "expected_output": "完成编译检查、确认版本号、更新 fjwidget/gradle.properties、在 fjwidget/README.md 中生成包含修复列表滚动和标题栏优化的更新记录、执行 git commit",
+      "files": []
+    }
+  ]
+}
