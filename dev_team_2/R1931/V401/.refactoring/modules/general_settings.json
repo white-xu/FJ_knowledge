@@ -1,0 +1,9 @@
+{
+    "moduleId": "general_settings",
+    "moduleName": "通用设置",
+    "description": "包含单位、语言、声音亮度、演示模式及软件激活码管理",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

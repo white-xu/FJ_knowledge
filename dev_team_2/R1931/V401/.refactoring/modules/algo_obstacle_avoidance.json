@@ -1,0 +1,32 @@
+{
+    "moduleId": "algo_obstacle_avoidance",
+    "moduleName": "避障算法子系统",
+    "description": "融合雷达、相机等多传感器数据，实现作业环境的实时避障与安全预警。",
+    "tech_stack": {
+        "native_bridge": "Pigeon / FFI",
+        "cpp_version": "C++17",
+        "robotics_framework": "ROS2 / Custom"
+    },
+    "data_models": {
+        "ObstacleEvent": {
+            "fields": {
+                "distance": "double",
+                "azimuth": "double",
+                "hazard_level": "int",
+                "collision_time": "double"
+            }
+        }
+    },
+    "features": [
+        {
+            "featureId": "radar_perception",
+            "name": "多雷达融合感知",
+            "description": "融合超声波、毫米波雷达数据，探测机器周身障碍物。"
+        },
+        {
+            "featureId": "hazard_warning",
+            "name": "安全避障预警",
+            "description": "基于距离和相对速度，计算碰撞分级预警信号。"
+        }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "moduleId": "device_info",
+    "moduleName": "设备信息",
+    "description": "包含故障检测、场景信息、版本信息、OTA升级及日志管理",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

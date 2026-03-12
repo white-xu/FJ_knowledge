@@ -1,0 +1,9 @@
+{
+    "moduleId": "peripheral",
+    "moduleName": "外设管理",
+    "description": "包含GNSS移动站、WIFI摄像头、360环视、操作杆及设备码识别",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

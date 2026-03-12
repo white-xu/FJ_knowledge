@@ -1,0 +1,9 @@
+{
+    "moduleId": "project",
+    "moduleName": "项目管理",
+    "description": "包含项目管理、坐标系、点校正、基站平移、文件管理及点管理",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

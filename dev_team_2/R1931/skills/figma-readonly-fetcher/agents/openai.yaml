@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figma 只读抓取器"
+  short_description: "读取 Figma 设计数据并生成本地 JSON。"
+  default_prompt: "使用 $figma-readonly-fetcher 抓取 Figma 文件、节点或设计变量，并生成本地 JSON 结果。"

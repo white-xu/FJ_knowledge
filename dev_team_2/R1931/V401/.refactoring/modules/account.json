@@ -1,0 +1,10 @@
+{
+    "moduleId": "account",
+    "moduleName": "登录注册",
+    "description": "包含语言选择、面板选择、登录注册及服务器配置。挖机与平推共用 LoginCache，平推通过 AccountProvider 桥接。",
+    "knowledge_ref": "../knowledge/modules/account/login-bridge-overview.md",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

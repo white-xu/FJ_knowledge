@@ -1,0 +1,9 @@
+{
+    "moduleId": "ui_settings",
+    "moduleName": "界面设置",
+    "description": "包含视图管理、标靶设置及夜间模式切换",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

@@ -1,0 +1,147 @@
+{
+    "meta": {
+        "projectName": "arklink",
+        "version": "1.3.2",
+        "lastUpdated": "2026-03-03",
+        "targetPlatforms": [
+            "android",
+            "ios"
+        ],
+        "description": "FJDynamics 平台级智能控制终端，统一支撑挖掘机、平地机、推土机等工程机械的高精度作业引导与自动化控制。"
+    },
+    "tech_stack": {
+        "architecture": "standard_flutter_architecture",
+        "state_management": "provider",
+        "network": "dio",
+        "router": "material_onGenerateRoute",
+        "json_parser": "json_serializable",
+        "folder_structure": "layer_feature_mixed",
+        "null_safety": true,
+        "ui_adapter": "flutter_screenutil",
+        "native_bridge": "pigeon",
+        "serialization": "json_serializable"
+    },
+    "logging_spec": {
+        "format": "JSON",
+        "required_fields": [
+            "timestamp",
+            "trace_id",
+            "module",
+            "event",
+            "level",
+            "payload"
+        ],
+        "upload_strategy": {
+            "auto_on_error": true
+        }
+    },
+    "modules": [
+        {
+            "moduleId": "account",
+            "moduleName": "登录注册中心",
+            "spec_ref": "./modules/account.json"
+        },
+        {
+            "moduleId": "project",
+            "moduleName": "项目管理中心",
+            "spec_ref": "./modules/project.json"
+        },
+        {
+            "moduleId": "rtk_config",
+            "moduleName": "RTK配置",
+            "spec_ref": "./modules/rtk_config.json"
+        },
+        {
+            "moduleId": "layer_settings",
+            "moduleName": "图层与环境设置",
+            "spec_ref": "./modules/layer_settings.json"
+        },
+        {
+            "moduleId": "machine_calibration",
+            "moduleName": "机械管理与校准",
+            "spec_ref": "./modules/machine_calibration.json"
+        },
+        {
+            "moduleId": "peripheral",
+            "moduleName": "外设与传感管理",
+            "spec_ref": "./modules/peripheral.json"
+        },
+        {
+            "moduleId": "device_info",
+            "moduleName": "设备信息与维护",
+            "spec_ref": "./modules/device_info.json"
+        },
+        {
+            "moduleId": "ui_settings",
+            "moduleName": "界面与视觉设置",
+            "spec_ref": "./modules/ui_settings.json"
+        },
+        {
+            "moduleId": "general_settings",
+            "moduleName": "通用系统设置",
+            "spec_ref": "./modules/general_settings.json"
+        },
+        {
+            "moduleId": "help",
+            "moduleName": "帮助与调试中心",
+            "spec_ref": "./modules/help.json"
+        },
+        {
+            "moduleId": "work",
+            "moduleName": "核心作业面板",
+            "spec_ref": "./modules/work.json"
+        },
+        {
+            "moduleId": "algo_excavator",
+            "moduleName": "挖机算法模块",
+            "description": "支撑挖掘机高精度作业引导、实时运动学计算与传感器校准。",
+            "spec_ref": "./modules/algo_excavator.json"
+        },
+        {
+            "moduleId": "algo_grader",
+            "moduleName": "平地机算法模块",
+            "description": "支撑平地机刀板引导、铲刀控制算法与作业精度保障。",
+            "spec_ref": "./modules/algo_grader.json"
+        },
+        {
+            "moduleId": "algo_bulldozer",
+            "moduleName": "推土机算法模块",
+            "description": "支撑推土机铲刀自动控制、地形跟随算法。",
+            "spec_ref": "./modules/algo_bulldozer.json"
+        },
+        {
+            "moduleId": "algo_obstacle_avoidance",
+            "moduleName": "避障算法子系统",
+            "description": "融合雷达、相机等多传感器数据，实现作业环境的实时避障与安全预警。",
+            "spec_ref": "./modules/algo_obstacle_avoidance.json"
+        }
+    ],
+    "data_models": {
+        "ImuPosture": {
+            "fields": {
+                "pitch": "double",
+                "roll": "double",
+                "yaw": "double",
+                "velocity": "List<double>"
+            }
+        },
+        "ExcaPostureSnapshot": {
+            "fields": {
+                "body": "ImuPosture",
+                "boom": "ImuPosture",
+                "stick": "ImuPosture",
+                "bucket": "ImuPosture"
+            }
+        }
+    },
+    "algo_spec": {
+        "description": "跨端跨语言通讯协议契约 (Flutter <-> C++ Core)",
+        "streams": [
+            {
+                "stream_name": "posture_stream",
+                "frequency": "20Hz",
+                "model": "ExcaPostureSnapshot"
+            }
+        ]
+    }
+}

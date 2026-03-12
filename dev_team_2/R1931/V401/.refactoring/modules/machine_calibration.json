@@ -1,0 +1,9 @@
+{
+    "moduleId": "machine_calibration",
+    "moduleName": "机械管理与校准",
+    "description": "包含车辆库管理及各机型(挖机/推土机/平地机)的参数校准",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}
