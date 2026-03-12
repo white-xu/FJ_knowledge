@@ -1,0 +1,21 @@
+{
+    "moduleId": "algo_grader",
+    "moduleName": "平地机算法模块",
+    "description": "支撑平地机刀板引导、铲刀控制算法与作业精度保障。",
+    "tech_stack": {
+        "native_bridge": "Dart FFI",
+        "cpp_version": "C++17"
+    },
+    "features": [
+        {
+            "featureId": "grader_kinematics",
+            "name": "平地机运动学计算",
+            "description": "计算平地机铲刀在全局坐标系下的高精度位置与姿态。"
+        },
+        {
+            "featureId": "blade_control",
+            "name": "铲刀自动控制",
+            "description": "基于设计面的铲刀自动升降与倾斜控制算法。"
+        }
+    ]
+}

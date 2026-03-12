@@ -1,0 +1,9 @@
+{
+    "moduleId": "work",
+    "moduleName": "作业模块",
+    "description": "核心作业面板，包含挖机/平地机/推土机作业实现及全链路通讯同步",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

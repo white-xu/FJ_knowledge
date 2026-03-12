@@ -1,0 +1,9 @@
+{
+    "moduleId": "layer_settings",
+    "moduleName": "图层设置",
+    "description": "包含地图、图纸、车辆模型及电子围栏设置",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

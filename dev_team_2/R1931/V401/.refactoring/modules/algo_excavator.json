@@ -1,0 +1,236 @@
+{
+    "moduleId": "algo_excavator",
+    "moduleName": "挖机算法模块",
+    "description": "基于 libexcavator_guidance (v1.0.0.4.12) 的核心算法库。提供挖掘机实时运动学正算、多级传感器校准及基于 L-M 算法的非线性优化功能。",
+    "tech_stack": {
+        "native_bridge": "Dart FFI",
+        "cpp_version": "C++17",
+        "ndk_version": "25.2.9519653",
+        "ios_arch": "arm64",
+        "android_abi": [
+            "arm64-v8a",
+            "armeabi-v7a"
+        ]
+    },
+    "artifacts": {
+        "android": {
+            "type": "shared_lib",
+            "extension": ".so",
+            "search_path": "android/app/src/main/jniLibs"
+        },
+        "ios": {
+            "type": "static_lib",
+            "extension": ".a",
+            "search_path": "ios/Frameworks"
+        },
+        "headers": {
+            "main": "excavator_guidance_interface.h"
+        }
+    },
+    "data_models": {
+        "enums": {
+            "TiltImuCaliResult": {
+                "values": [
+                    "TILT_IMU_CALI_OK (0)",
+                    "TILT_IMU_CALI_INSUFFICIENT_DATA (1)",
+                    "TILT_IMU_CALI_POOR_DIRECTIONALITY (2)",
+                    "TILT_IMU_CALI_LOW_ENERGY (3)"
+                ]
+            },
+            "ArmImuCaliResult": {
+                "values": [
+                    "ARM_IMU_CALI_OK (0)",
+                    "ARM_IMU_CALI_INSUFFICIENT_DATA (1)",
+                    "ARM_IMU_CALI_POOR_DIRECTIONALITY (2)",
+                    "ARM_IMU_CALI_LOW_ENERGY (3)",
+                    "ARM_IMU_CALI_INVALID_PARAM (4)"
+                ]
+            },
+            "BodyImuCaliResult": {
+                "values": [
+                    "BODY_IMU_CALI_OK (0)",
+                    "BODY_IMU_CALI_YAW_NOT_ANTIPARALLEL (1)"
+                ]
+            },
+            "DogboneImuCaliResult": {
+                "values": [
+                    "DOGBONE_IMU_CALI_OK (0)",
+                    "DOGBONE_IMU_CALI_MEASUREMENT_ABNORMAL (1)"
+                ]
+            },
+            "BucketTipPosSet": {
+                "values": [
+                    "BUCKET_TIP_MID (0)",
+                    "BUCKET_TIP_LEFT (1)",
+                    "BUCKET_TIP_RIGHT (2)"
+                ]
+            },
+            "ArmType": {
+                "values": [
+                    "BODY_ANT_ARM_TYPE_STANDARD (0)",
+                    "BODY_ANT_ARM_TYPE_SWINGBOOM (1)",
+                    "BODY_ANT_ARM_TYPE_PLUSBOOM (2)",
+                    "BOOM_ANT_ARM_TYPE_STANDARD (20)",
+                    "ARM_ANT_ARM_TYPE_STANDARD (40)"
+                ]
+            },
+            "BucketType": {
+                "values": [
+                    "BUCKET_TYPE_STANDARD (0)",
+                    "BUCKET_TYPE_TILT (1)",
+                    "BUCKET_TYPE_TILT_ROTATOR (2)"
+                ]
+            }
+        },
+        "structs": {
+            "ExcavatorInputParams": {
+                "fields": {
+                    "antenna_position": "double[3]",
+                    "boom_length": "double",
+                    "arm_length": "double",
+                    "length_IH_HD_DJ_JI": "double[4]",
+                    "bucket_length_width_bias": "double[3]",
+                    "body_yaw_pitch_roll": "double[3]",
+                    "boom_arm_dogbone_imu": "double[2][3]",
+                    "swingboom_params": "length, angle, reverse_flag",
+                    "boomplus_params": "length, imu_p, imu_r",
+                    "tilt_params": "imu_p, imu_r, length_DP",
+                    "tiltrotator_params": "use_flag, reverse_flags, tilt_angle, rotation_angle, lengths",
+                    "antenna2_position": "double[3]",
+                    "arm_imu_yaw": "double",
+                    "arm_type": "ArmType",
+                    "bucket_type": "BucketType"
+                }
+            },
+            "ExcavatorCalibrationParams": {
+                "fields": {
+                    "proj_point_to_antenna_pos_body": "double[3]",
+                    "body_imu_err": "yaw, pitch, roll",
+                    "arm_parts_roll_err": "boom, arm, dogbone",
+                    "bucket_calibration_angle": "double",
+                    "swingboom_plusboom_err": "swing_err, plus_roll_err",
+                    "tilt_params_err": "cali_angle, p/r/y_err",
+                    "lite_eg_err": "boom_yaw_err, arm_p/y_err",
+                    "tiltrotator_comp": "tilt_comp, rotation_comp, rotator_cali"
+                }
+            },
+            "ExcavatorComputedOutput": {
+                "fields": {
+                    "geo_positions": "joints and tips [x,y,z]",
+                    "body_positions": "joints and tips [x,y,z]",
+                    "rotations": "boom, arm, bucket",
+                    "imu_outputs": "tilt, body, arms, dogbone",
+                    "geometric_lengths": "boom_to_bucket, boom_to_arm",
+                    "tilt_rotator_data": "tilter_rot, tilt_angle, rotator_rot"
+                }
+            }
+        }
+    },
+    "features": [
+        {
+            "featureId": "kinematics_engine",
+            "name": "多机型运动学正算",
+            "interfaces": [
+                "computeExcavatorKinematicsInterface",
+                "computeExcavatorArmKinematics",
+                "computeBucketTips"
+            ]
+        },
+        {
+            "featureId": "sensor_calibration",
+            "name": "传感器安装误差校准",
+            "interfaces": [
+                "body_imu_calibration",
+                "boom_level_calibration",
+                "boomplus_vert_calibration",
+                "arm_vert_calibration",
+                "dogbone_imu_calibration",
+                "bucket_comp_calibration",
+                "tilt_imu_calibration_get_gyro_bias",
+                "tilt_imu_calibration_get_install_angle_err",
+                "tilt_bucket_level_calibration",
+                "tilt_calibration_angle_calibration",
+                "tilt_calibration_angle_calibration_by_dogbone",
+                "arm_imu_calibration_get_gyro_bias",
+                "arm_imu_calibration_get_install_angle_err"
+            ]
+        },
+        {
+            "featureId": "parameter_optimization",
+            "name": "非线性参数优化估算",
+            "interfaces": [
+                "yaw_calibration_multiobs",
+                "tilt_calibration_multi_param",
+                "yaw_pos_esti_interface",
+                "all_calib_param_esti_interface",
+                "partial_calib_param_esti_interface"
+            ]
+        },
+        {
+            "featureId": "algo_debug_toolkit",
+            "name": "算法辅助调试工具",
+            "description": "提供可视化的算法接口调用与参数验证界面，支持实时查看计算结果。",
+            "ui_components": [
+                "interface_selector_dropdown",
+                "parameter_input_form",
+                "output_results_viewer",
+                "close_back_button"
+            ]
+        }
+    ],
+    "ui_spec": {
+        "debug_panel": {
+            "title": "挖机算法调试中心",
+            "layout": "split_view",
+            "components": {
+                "navigation": {
+                    "back_button": {
+                        "id": "btn_debug_back",
+                        "label": "返回",
+                        "icon": "arrow_back"
+                    },
+                    "title_label": "算法接口实时验证"
+                },
+                "input_section": {
+                    "header": "参数配置",
+                    "interface_picker": {
+                        "id": "picker_algo_method",
+                        "source": "algo_spec.interfaces"
+                    },
+                    "parameter_forms": "auto_generated_by_structs"
+                },
+                "output_section": {
+                    "header": "计算结果",
+                    "display_type": "rich_json_viewer",
+                    "refresh_mode": "manual_or_stream"
+                }
+            }
+        }
+    },
+    "algo_spec": {
+        "library_name": "excavator_guidance",
+        "compliance": "STRICT",
+        "interfaces": [
+            {
+                "method_name": "excavator_guidance_get_version",
+                "category": "QUERY"
+            },
+            {
+                "method_name": "computeExcavatorKinematicsInterface",
+                "category": "COMPUTATION"
+            },
+            {
+                "method_name": "body_imu_calibration",
+                "category": "CALIBRATION"
+            },
+            {
+                "method_name": "dogbone_imu_calibration",
+                "category": "CALIBRATION"
+            },
+            {
+                "method_name": "all_calib_param_esti_interface",
+                "category": "OPTIMIZATION"
+            }
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "moduleId": "algo_bulldozer",
+    "moduleName": "推土机算法模块",
+    "description": "支撑推土机铲刀自动控制、地形跟随算法。",
+    "tech_stack": {
+        "native_bridge": "Dart FFI",
+        "cpp_version": "C++17"
+    },
+    "features": [
+        {
+            "featureId": "dozer_kinematics",
+            "name": "推土机运动学计正算",
+            "description": "计算推土机铲刀各特征点的工作坐标与大地坐标。"
+        },
+        {
+            "featureId": "blade_auto_control",
+            "name": "铲刀自动控制系统",
+            "description": "基于 GNSS 引导的高精度铲刀控制算法。"
+        }
+    ]
+}

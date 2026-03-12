@@ -1,0 +1,9 @@
+{
+    "moduleId": "rtk_config",
+    "moduleName": "RTK配置",
+    "description": "管理作业管理下的RTK配置(mcrtk)",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}

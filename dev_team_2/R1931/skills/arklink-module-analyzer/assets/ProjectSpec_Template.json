@@ -1,0 +1,166 @@
+{
+    "meta": {
+        "projectName": "ArkLink_Control_Terminal",
+        "version": "1.1.0",
+        "lastUpdated": "2026-03-02",
+        "targetPlatforms": [
+            "android",
+            "ios"
+        ],
+        "description": "工程机械智能控制终端，支持高精度日志回传与FAE自动诊断"
+    },
+    "tech_stack": {
+        "architecture": "clean_architecture",
+        "state_management": "riverpod",
+        "network": "dio",
+        "router": "go_router",
+        "json_parser": "freezed",
+        "folder_structure": "feature_first",
+        "null_safety": true
+    },
+    "global_ui": {
+        "design_token": {
+            "primary_color": "#3478F6",
+            "secondary_color": "#F5F5F7",
+            "font_size_base": 14,
+            "border_radius_base": 8
+        },
+        "theme_mode": [
+            "light",
+            "dark"
+        ]
+    },
+    "logging_spec": {
+        "format": "JSON",
+        "required_fields": [
+            "timestamp",
+            "trace_id",
+            "module",
+            "feature",
+            "event",
+            "level",
+            "device_id",
+            "app_version"
+        ],
+        "storage_policy": {
+            "max_file_size_mb": 10,
+            "rotation_count": 5
+        },
+        "upload_strategy": {
+            "auto_on_error": true,
+            "manual_pull": true
+        }
+    },
+    "modules": [
+        {
+            "moduleId": "account",
+            "moduleName": "账户中心",
+            "features": [
+                {
+                    "featureId": "login",
+                    "name": "用户登录",
+                    "route": "/account/login",
+                    "version": "1.0.0",
+                    "business_flow": [
+                        "输入手机号",
+                        "获取并输入图形验证码",
+                        "获取验证码",
+                        "点击登录"
+                    ],
+                    "states": [
+                        "Idle",
+                        "Authenticating",
+                        "Success",
+                        "Error"
+                    ],
+                    "ui_spec": {
+                        "page_name": "LoginPage",
+                        "layout_tree": {
+                            "type": "Column",
+                            "children": [
+                                {
+                                    "type": "TextField",
+                                    "id": "phoneInput",
+                                    "label": "手机号"
+                                },
+                                {
+                                    "type": "Row",
+                                    "id": "captchaRow",
+                                    "children": [
+                                        {
+                                            "type": "TextField",
+                                            "id": "captchaInput",
+                                            "label": "图形验证码"
+                                        },
+                                        {
+                                            "type": "Image",
+                                            "id": "captchaImage",
+                                            "action": "refresh_captcha"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "TextField",
+                                    "id": "otpInput",
+                                    "label": "验证码"
+                                },
+                                {
+                                    "type": "Button",
+                                    "id": "loginBtn",
+                                    "label": "登录"
+                                }
+                            ]
+                        }
+                    },
+                    "api_dependencies": [
+                        "GET /v1/account/captcha",
+                        "POST /v1/account/login"
+                    ],
+                    "test_spec": {
+                        "unit_tests": [
+                            "state_transition_test"
+                        ],
+                        "widget_tests": [
+                            "login_button_click_test"
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "api_spec": {
+        "base_url": "https://api.arklink.com",
+        "endpoints": [
+            {
+                "apiId": "get_captcha",
+                "path": "/v1/account/captcha",
+                "method": "GET",
+                "response": {
+                    "captchaId": "string",
+                    "captchaImageUrl": "string"
+                }
+            }
+        ]
+    },
+    "algo_spec": {
+        "version": "2.0.0",
+        "library_name": "Excavator_Core_Algo",
+        "compliance": "STRICT",
+        "global_definitions": {
+            "units": {
+                "angle": "degree (°)",
+                "length": "meter (m)"
+            }
+        },
+        "interfaces": []
+    },
+    "data_models": {},
+    "knowledge_spec": {
+        "output_docs": [
+            "feature_summary.md",
+            "state_machine_graph.json",
+            "api_dependency.json",
+            "knowledge_summary.json"
+        ]
+    }
+}

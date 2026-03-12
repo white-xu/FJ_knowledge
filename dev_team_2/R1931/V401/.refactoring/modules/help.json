@@ -1,0 +1,9 @@
+{
+    "moduleId": "help",
+    "moduleName": "帮助中心",
+    "description": "包含开发者中心及远程调试引导",
+    "features": [],
+    "data_models": {},
+    "api_dependencies": [],
+    "algo_spec": {}
+}
