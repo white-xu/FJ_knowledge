@@ -38,7 +38,7 @@
 | 显示层 | `com.fj.smartkit.app.visual` | OBD 连接页、有线页面、开关、状态、波特率、主界面绿点 |
 | 业务层 | `com.fj.smartkit.app.business` | 有线/无线互斥规则、页面交互协调、固件分支策略判断 |
 | 数据层 | `com.fj.smartkit.app.dataaccess` + `fjobd` | 串口监听、连接判定、数据解析与上报 |
-| 集成层 | `com.fj.smartkit.app.common` | 串口工具、常量、通知桥接、固件能力识别 |
+| 集成层 | `com.fj.smartkit.app.common` | 串口工具、常量、通知桥接、`McuConfig.MAIN_BOARD_IS_V8` 固件识别 |
 
 **fjobd 模块职责**：
 
@@ -144,9 +144,7 @@ public final class SerialShareType {
 ```
 
 ```java
-public interface IFirmwareCapabilityProvider {
-    boolean isV8Firmware();
-}
+boolean isV8Firmware = McuConfig.MAIN_BOARD_IS_V8;
 ```
 
 ### 3.2 连接判定规则
@@ -169,6 +167,7 @@ public interface IFirmwareCapabilityProvider {
 - 串口仲裁层建议新增独立的 `TYPE_OBD`，不要直接复用 `TYPE_ISOBUS` 作为当前占用类型
 - 非 v8 固件下，`TYPE_OBD` 与 `TYPE_ISOBUS` 可复用同一套“关闭其他串口功能”的处理逻辑，但共享串口状态记录应保留 OBD 自身语义
 - v8 固件下，`TYPE_OBD` 仍保留独立类型用于日志、状态记录和问题排查，但不触发 `closeOtherSerial(type)` 关闭分支
+- 非 v8 固件下，若发生“关闭其他串口功能”动作，不额外增加用户可见提示
 
 ### 3.4 状态流转
 
@@ -291,7 +290,7 @@ WiredObdSerialMonitor 超过 6 秒未收到数据
 - 固定监听 CAN0
 - 固定波特率 250K
 - 不提供运行时切换串口和波特率能力
-- 新增固件能力判断入口，用于区分 v8 / 非 v8 的串口协调策略
+- 使用 `McuConfig.MAIN_BOARD_IS_V8` 作为固件判断入口，用于区分 v8 / 非 v8 的串口协调策略
 
 ### 6.2 与其他外置串口功能互斥策略
 
@@ -316,7 +315,7 @@ WiredObdSerialMonitor 超过 6 秒未收到数据
 - 建议复用现有 `SerialManager.closeOtherSerial(type)` 的仲裁思路，为 OBD 增加独立的 `TYPE_OBD`
 - `TYPE_OBD` 不直接传 `TYPE_ISOBUS`，避免 `CorrectionSource.setShareSerialMode(type)`、日志、状态判断等链路误把当前模式识别为 ISOBUS
 - 如需减少重复代码，可让 `TYPE_OBD` 与 `TYPE_ISOBUS` 在非 v8 固件下进入同一个私有关闭分支，复用相同的串口释放逻辑
-- 需确认 v8 固件识别方式是版本号、能力位还是设备配置，并保证 app、fjobd、isobus 三处口径一致
+- v8 固件识别统一采用 `McuConfig.MAIN_BOARD_IS_V8`，app、fjobd、isobus 相关分支需保持一致
 
 ---
 
@@ -358,7 +357,7 @@ WiredObdSerialMonitor 超过 6 秒未收到数据
 - 主界面绿点与页面状态的数据同步链路
 - 其他串口功能的统一关闭接口
 - isobus 库 OBD 数据回调接口定义与线程约束
-- v8 固件能力识别接口、缓存时机和异常兜底策略
+- `McuConfig.MAIN_BOARD_IS_V8` 的读取时机与异常兜底策略
 
 ---
 
@@ -370,4 +369,4 @@ WiredObdSerialMonitor 超过 6 秒未收到数据
 
 ---
 
-*文档版本：1.2 | 增补 v8 固件串口非互斥策略*
+*文档版本：1.3 | 明确 V8 判断常量与关闭提示策略*
