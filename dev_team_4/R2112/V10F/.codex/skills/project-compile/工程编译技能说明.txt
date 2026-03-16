@@ -1,0 +1,44 @@
+编译说明
+1 前提条件：创建编译输出件保存目录：code/output/年-月日-时分/，例如：code/output/2026-0313-1810/
+
+2 接口板编译
+接口板编译技能1：编译etc.tar.gz应用软件包
+1）切换到fj普通用户
+2）cd code/SC206E/r2112_receiver_2.0
+3）./fj_build.sh
+4）选择42->输入回车启动编译
+5）生成文件：code/SC206E/r2112_receiver_2.0/output/etc.tar.gz
+
+场景一：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice目录下有文件修改时
+1）执行接口板编译技能1，生成code/SC206E/r2112_receiver_2.0/output/etc.tar.gz，如果有编译报错自动修复
+2）将生成的code/SC206E/r2112_receiver_2.0/output/etc.tar.gz放到目录：code/output/年-月日-时分/SC206E/
+
+3 算法板编译
+算法板编译技能1：编译io_services
+1）普通用户下，执行sudo -s并输入密码Fj123456切换到root帐号
+2）执行sudo docker ps -a | grep fj-cross-compiler-1804-codex，如果没有启动时运行命令：sudo docker start fj-cross-compiler-1804-codex，启动fj-cross-compiler-1804-codex docker环境
+3）执行sudo docker exec -it fj-cross-compiler-1804-codex /bin/bash命令，进入fj-cross-compiler-1804-codex docker环境
+4）cd /mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/io_services
+5）[ ! -e 3rdlibarys ] && ln -sf /mnt/sdb1/code/3rdlibarys 3rdlibarys
+6）./do_build.sh
+7）选择41，输入回车启动编译
+8）如果编译失败，自动分析解决编译问题后，重新编译
+9）等待编译完成，生成文件：/mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/io_services/build_aarch64_Release/io_services
+10）退出fj-cross-compiler-1804-codex docker容器
+11）如果编译成功，拷贝io_services到目录：/mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/rootfs_data/rk3588/r2112/usr/local/bin
+
+算法板编译技能2：打包rootfs应用deb安装包
+1）普通用户下，执行sudo -s并输入密码Fj123456切换到root帐号
+2）cd /mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/rootfs_data
+3）./pack_script.sh
+4）选择402->输入回车启动编译
+5）如果编译失败，自动分析解决编译问题后，重新编译
+6）等待打包结束，生成文件：fj-a4-r2112-年月日时分-版本号-校验码.deb
+7）将生成的fj-a4-r2112-年月日时分-版本号-校验码.deb放到目录：code/output/年-月日-时分/RK3588/
+
+场景一：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/RK3588/io_services目录代码有修改时
+1）执行算法板编译技能1
+2）执行算法板编译技能2
+
+场景二：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/RK3588/io_services目录代码没有修改，但是code/RK3588/rootfs_data目录有代码修改时
+1）执行算法板编译技能2

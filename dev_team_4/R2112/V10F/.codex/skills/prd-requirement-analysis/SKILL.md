@@ -1,75 +1,81 @@
 ---
 name: prd-requirement-analysis
-description: Analyze a PRD or requirement for an embedded software or firmware project against the existing codebase and produce an implementation plan. Use when the user asks to assess affected modules, estimate implementation scope, prepare a development plan, review embedded requirement completeness, or turn a requirement into an engineering change proposal/plan grounded in the current repository structure, hardware constraints, and verification needs.
+description: 基于现有代码库分析嵌入式软件或固件 PRD/需求，并产出可执行的实施方案。适用于评估受影响模块、估算实现范围、准备开发计划、审查嵌入式需求完整性，或将需求整理为结合仓库结构、硬件约束与验证要求的工程变更方案。
 ---
 
-# PRD Requirement Analysis
+# PRD 需求分析
 
-Analyze embedded software requirements against the current repository and produce a minimal, implementation-oriented plan.
+基于当前仓库分析嵌入式软件需求，并输出面向落地实施的最小变更方案。
 
-## Workflow
+## 工作流程
 
-1. Find `code/代码说明.md` first and read it to understand the code layout, software architecture, module boundaries, and runtime flow.
-2. If `code/代码说明.md` is missing, search for equivalent architecture or repository overview documents, then state the fallback source you used.
-3. Identify the embedded context before proposing changes: target MCU or SoC, board or product variant, RTOS or bare-metal model, bootloader/application split, peripherals, external chips, buses, and production constraints.
-4. Read the user's requirement carefully and map it to the affected modules, drivers, middleware, protocol stacks, state machines, tasks, interrupts, data models, configuration, manufacturing parameters, and diagnostic paths.
-5. Build a bidirectional traceability view from requirement to design area, code area, and verification item. Use stable IDs or filenames whenever the repository already has them.
-6. Prefer reusing existing components, services, drivers, HAL layers, utility functions, protocol parsers, state machines, and extension points before proposing new abstractions.
-7. Keep the proposed change set as small as possible. Do not modify unrelated code paths.
-8. Avoid adding dependencies unless strictly necessary. If a new dependency is required, explain why existing project capabilities are insufficient and what the footprint or integration cost is.
-9. Keep the plan consistent with the repository's existing coding style, layering, naming, interrupt model, concurrency model, and hardware access conventions.
-10. Check requirement completeness for embedded-specific concerns:
-    - startup, initialization order, power-on defaults, and shutdown behavior
-    - periodic scheduling, ISR/task handoff, latency, timeout, retry, and watchdog interactions
-    - normal, degraded, fault, recovery, upgrade, sleep, and wake-up modes
-    - communication details such as units, scaling, endianness, CRC, frame format, version compatibility, and error codes
-    - NVM layout, calibration or factory parameters, backward compatibility, and migration handling
-    - resource budgets including flash, RAM, stack, CPU time, bus bandwidth, power, and boot time
-11. Identify safety, security, and diagnosability implications. Call out hazards, fail-safe behavior, fault detection, logging, alarms, and serviceability requirements when they are relevant.
-12. Identify the concrete implementation steps, affected files or likely file locations, interface changes, configuration changes, hardware interaction changes, and validation approach.
-13. Include the tests, build steps, static analysis, hardware-in-the-loop checks, and on-target validation that should be run after implementation.
+1. 优先找到 `code/代码说明.md` 并阅读，充分理解代码目录结构、软件架构、模块边界和运行流程。
+2. 如果缺少 `code/代码说明.md`，则查找等价的架构说明或仓库总览文档，并在输出中说明使用了哪个替代来源。
+3. 在提出改动方案前，先识别嵌入式上下文：目标 MCU/SoC、板卡或产品型号、RTOS 或裸机模型、Bootloader/Application 划分、外设、外部芯片、总线和量产约束。
+4. 仔细阅读用户需求，将其映射到受影响的模块、驱动、中间件、协议栈、状态机、任务、中断、数据模型、配置项、生产参数和诊断链路。
+5. 建立需求到设计区域、代码区域、验证项的双向追踪关系；如果仓库中已有稳定 ID 或文件名，应优先复用。
+6. 优先复用已有组件、服务、驱动、HAL 层、工具函数、协议解析器、状态机和扩展点，再考虑新增抽象。
+7. 保持改动范围尽可能小，不修改无关代码路径。
+8. 除非确有必要，否则不要新增依赖；如果必须新增，需要说明现有能力为何不足，以及集成成本或资源影响。
+9. 方案应与仓库现有编码风格、分层方式、命名习惯、中断模型、并发模型和硬件访问约定保持一致。
+10. 审查嵌入式需求的完整性，重点覆盖以下方面：
+   - 启动流程、初始化顺序、上电默认行为和关机行为
+   - 周期调度、ISR 与任务切换、时延、超时、重试和看门狗交互
+   - 正常、降级、故障、恢复、升级、休眠和唤醒模式
+   - 通信细节，如单位、缩放、大小端、CRC、帧格式、版本兼容性和错误码
+   - NVM 布局、标定或工厂参数、向后兼容性以及迁移处理
+   - 资源预算，包括 Flash、RAM、栈、CPU 时间、总线带宽、功耗和启动时间
+11. 识别安全性、可靠性和可诊断性影响；在相关时明确指出风险、失效保护、故障检测、日志、告警和可维护性要求。
+12. 明确实施步骤、受影响文件或可能的文件位置、接口变更、配置变更、硬件交互变化和验证方法。
+13. 给出实施完成后应执行的测试、构建、静态检查、硬件在环验证和板级实测项。
 
-## Output Requirements
+## 约束关系
 
-Generate a Markdown plan file under `WORKFLOW/PLAN`.
+1. `keyservice` 不能直接调用 `fjservice` 应用中的函数接口。
+2. `keyservice` 与 `fjservice` 之间的交互，必须通过发送信号量并在信号量回调 `signum_proc_entry` 中处理来实现。
+3. 当用户需求跨越该边界时，实施方案必须明确说明信号传递路径、回调入口以及涉及的职责边界，不能默认按直接函数调用处理。
 
-The output file must:
+## 输出要求
 
-1. Use the source requirement's basename with a `.md` suffix when there is a clear input filename.
-2. Otherwise use a concise descriptive filename that matches the requirement topic.
-3. Describe the overall implementation approach.
-4. List the files involved in the change.
-5. Explain the purpose of each file change.
-6. Record risks, open questions, assumptions, or follow-up recommendations.
-7. State the hardware scope and software scope explicitly.
-8. Include requirement-to-module-to-test traceability when the repository information is sufficient.
-9. Include state or mode transitions affected by the change.
-10. Include resource or timing impact when the feature can affect real-time behavior or memory footprint.
-11. Distinguish verified facts from inferred assumptions and unresolved requirement gaps.
+在 `WORKFLOW/PLAN` 目录下生成 Markdown 方案文件。
 
-## Recommended Output Structure
+输出文件必须满足以下要求：
 
-Use this structure unless the user asks for a different format:
+1. 如果输入需求有明确文件名，则使用其同名文件并将后缀改为 `.md`。
+2. 否则使用一个简洁且能体现需求主题的文件名。
+3. 描述整体实现方案。
+4. 列出涉及修改的文件。
+5. 说明每个文件改动的目的。
+6. 记录风险、未决问题、假设条件或后续建议。
+7. 明确说明硬件范围和软件范围。
+8. 在仓库信息足够时，补充需求到模块再到测试项的追踪关系。
+9. 说明受影响的状态迁移或模式切换。
+10. 如果需求可能影响实时性或内存占用，需要说明资源或时序影响。
+11. 区分已验证事实、推断性假设和未闭合的需求缺口。
 
-1. Requirement summary
-2. Current architecture and relevant modules
-3. Hardware and runtime assumptions
-4. Affected files and intended changes
-5. Control flow, state machine, or protocol impact
-6. Data contract and compatibility impact
-7. Resource and timing impact
-8. Verification plan
-9. Risks, ambiguities, and follow-up questions
+## 推荐输出结构
 
-## Writing Guidance
+除非用户明确要求其他格式，否则建议按以下结构输出：
 
-Keep the document practical and engineering-facing.
+1. 需求摘要
+2. 当前架构与相关模块
+3. 硬件与运行时假设
+4. 受影响文件与预期改动
+5. 控制流程、状态机或协议影响
+6. 数据契约与兼容性影响
+7. 资源与时序影响
+8. 验证计划
+9. 风险、歧义点与后续待确认问题
 
-- Separate confirmed facts from assumptions.
-- Name modules and files concretely whenever the repository structure makes them identifiable.
-- Use requirement-style wording that is specific and testable; reject vague terms like "optimize", "support", or "fast" unless measurable acceptance criteria are provided.
-- Call out unclear requirements, state coverage holes, hardware dependencies, boundary conditions, and hidden engineering costs.
-- Prefer interface contracts with explicit units, ranges, tolerances, timing, and error handling over narrative descriptions.
-- Flag any requirement that cannot yet be verified on host-only tests and needs bench, board, or system-level validation.
-- For C or C++ firmware code, consider secure-coding and undefined-behavior risks when the requirement affects memory, concurrency, arithmetic, buffers, or low-level hardware access.
-- Do not invent repository details that were not verified from the codebase.
+## 编写要求
+
+文档应保持工程化、可执行、面向研发落地。
+
+- 明确区分已确认事实和假设项。
+- 只要仓库结构足以定位，就应具体写出模块名和文件名。
+- 采用具体、可测试的需求式表达；对于“优化”“支持”“更快”这类模糊词，如果没有可量化验收标准，应直接指出问题。
+- 明确指出需求不清晰之处、状态覆盖缺口、硬件依赖、边界条件和隐性工程成本。
+- 优先使用带单位、范围、容差、时序和错误处理定义的接口契约，而不是泛泛叙述。
+- 对于无法仅靠主机测试验证、必须依赖台架、板级或系统联调的需求，要明确标注。
+- 如果需求影响 C/C++ 固件中的内存、并发、算术、缓冲区或底层硬件访问，需要关注安全编码和未定义行为风险。
+- 不要编造未从代码库中验证过的仓库事实。
