@@ -1,11 +1,11 @@
 ---
 name: plan-execution
-description: Execute a local implementation plan by first understanding `code/代码说明.md` and the plan file, validating plan completeness and logic, then making minimal, style-consistent code changes with maximum reuse of existing components, services, utilities, and patterns. Use when the user asks to按 plan 落地代码修改、执行实施计划、根据计划改代码、或在完成后输出修改说明到 `WORKFLOW/MODIFY/`.
+description: Execute a local implementation plan by first understanding `code/代码说明.md` and the plan file, validating plan completeness and logic, then making minimal, style-consistent code changes with maximum reuse of existing components, services, utilities, and patterns. Use when the user asks to按 plan 落地代码修改、执行实施计划、根据计划改代码、或在完成后输出修改说明到 `WORKFLOW/MODIFY/` 并输出验收测试用例到 `WORKFLOW/UNITTEST/`.
 ---
 
 # Plan Execution
 
-用于根据本地 `plan` 文档实际修改代码，并产出可审查的修改说明。
+用于根据本地 `plan` 文档实际修改代码，并产出可审查的修改说明与验收测试用例。
 
 ## 何时使用
 
@@ -14,6 +14,7 @@ description: Execute a local implementation plan by first understanding `code/�
 - 按某个 `plan`、实施计划、方案文档修改代码
 - 根据既有计划执行开发落地
 - 在代码修改完成后输出一份与 `plan` 同名的修改说明文件
+- 在代码修改完成后输出一份与 `plan` 同名的单元测试用例文件
 
 如果用户只是要评审 plan、估算工作量、或分析需求影响，而不是直接改代码，不使用本技能。
 
@@ -117,14 +118,19 @@ description: Execute a local implementation plan by first understanding `code/�
 - 说明原因
 - 说明潜在风险
 
-### 6. 产出修改说明
+### 6. 产出交付物
 
-代码修改完成后，必须生成修改说明文件：
+代码修改完成后，必须生成以下文件：
 
-- 输出目录：`WORKFLOW/MODIFY/`
-- 文件名：与 `plan` 文件同名
+- 修改说明文件
+  - 输出目录：`WORKFLOW/MODIFY/`
+  - 文件名：与 `plan` 文件同名
+- 单元测试用例文件
+  - 输出目录：`WORKFLOW/UNITTEST/`
+  - 文件名：与 `plan` 文件同名
+  - 用途：用于设备环境上的自动验收
 
-若目录不存在，可创建该目录。
+若目录不存在，可创建对应目录。
 
 修改说明至少包含：
 
@@ -135,6 +141,12 @@ description: Execute a local implementation plan by first understanding `code/�
 - 复用了哪些现有组件、服务、工具函数或模式
 - 验证动作及结果
 - 未完成项、风险项或需人工确认的点
+
+单元测试用例应满足：
+
+- 基于本次实际修改点生成
+- 覆盖设备环境自动验收所需的关键行为
+- 内容与 `plan` 中的目标和边界条件保持一致
 
 ## 推荐输出结构
 
@@ -180,6 +192,7 @@ description: Execute a local implementation plan by first understanding `code/�
 - 修改无关模块以“顺便优化”
 - 只改代码不做任何相关验证
 - 完成后不输出修改说明文件
+- 完成后不输出对应的单元测试用例文件
 
 ## 完成标准
 
@@ -191,3 +204,4 @@ description: Execute a local implementation plan by first understanding `code/�
 - 改动保持最小化并优先复用现有实现
 - 已执行相关验证，或明确说明无法验证的原因
 - 已在 `WORKFLOW/MODIFY/` 中生成与 `plan` 同名的修改说明文件
+- 已在 `WORKFLOW/UNITTEST/` 中生成与 `plan` 同名的单元测试用例文件

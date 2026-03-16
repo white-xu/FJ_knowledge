@@ -1,4 +1,0 @@
-interface:
-  display_name: "File to Markdown"
-  short_description: "Convert files and folders into Markdown output"
-  default_prompt: "Use $file-to-markdown to convert a source file into Markdown."
