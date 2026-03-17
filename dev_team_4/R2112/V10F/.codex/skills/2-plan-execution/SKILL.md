@@ -1,5 +1,5 @@
 ---
-name: plan-execution
+name: 2-plan-execution
 description: Execute a local implementation plan by first understanding `code/代码说明.md` and the plan file, validating plan completeness and logic, then making minimal, style-consistent code changes with maximum reuse of existing components, services, utilities, and patterns. Use when the user asks to按 plan 落地代码修改、执行实施计划、根据计划改代码、或在完成后输出修改说明到 `WORKFLOW/MODIFY/` 并输出验收测试用例到 `WORKFLOW/UNITTEST/`.
 ---
 

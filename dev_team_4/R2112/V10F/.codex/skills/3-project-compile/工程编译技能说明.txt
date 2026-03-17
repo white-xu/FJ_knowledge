@@ -6,12 +6,23 @@
 1）切换到fj普通用户
 2）cd code/SC206E/r2112_receiver_2.0
 3）./fj_build.sh
-4）选择42->输入回车启动编译
+4）选择41->输入回车启动编译
 5）生成文件：code/SC206E/r2112_receiver_2.0/output/etc.tar.gz
 
 场景一：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice目录下有文件修改时
 1）执行接口板编译技能1，生成code/SC206E/r2112_receiver_2.0/output/etc.tar.gz，如果有编译报错自动修复
 2）将生成的code/SC206E/r2112_receiver_2.0/output/etc.tar.gz放到目录：code/output/年-月日-时分/SC206E/
+检查提供的WORKFLOW/MODIFY/需求编号-需求说明.md文件，如果下面的文件有修改，执行相应的拷贝动作：
+3）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc
+   如果btservice/camservice/ch9434.ko/fj_ker.ko/keyservice/uiservice有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc
+4）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/init.d
+   如果init_qti/S30BoardInit/S31ttyInit/S32UsbFsFormat/S33AutoTest有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/init.d
+5）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/lib64
+   如果libbluetooth.so/libfjservice.so/libql_bluetooth.so/libql_bt.so有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/lib64
+7）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/shell
+   如果fj_daemon/fj_dbg.sh/fj_execute/fj_iot.sh/fj_log.sh有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/shell
+8）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/ota
+   如果firmwareUpdate.sh文件有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/ota
 
 3 算法板编译
 算法板编译技能1：编译io_services

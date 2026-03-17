@@ -1,0 +1,118 @@
+调试环境说明：
+1）接口板与算法板通过网口直连，算法板IP: 10.33.68.254 netmask：255.255.255.0
+2）接口板开机后自动开启wifi热点，wifi IP：192.168.3.2 netmask：255.255.255.0
+3）电脑开启wifi模块，搜索并连接上接口板的wifi热点，wifi名称需要在提示词中提供；
+
+技能1：算法板，全量升级，更新应用软件deb包
+1）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+2）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本次操作结束；
+3）执行如下命令，将deb升级包拷贝到算法板；
+scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/output/年-月日-时分/RK3588/fj-a4-r2112-年月日时分-版本号-校验码.deb /root/
+说明：路径中的"年-月日-时分"为最近一次编译的固件包，fj-a4-r2112-年月日时分-版本号-校验码.deb为包命名规则
+4）登入算法板并执行升级命令；
+ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@10.33.68.254
+cd /root/
+dpkg -i --force-overwrite /root/fj-a4-r2112-年月日时分-版本号-校验码.deb
+5）升级结束后，重启算法板：reboot -f
+
+技能2：接口板，全量升级，更新应用软件etc.tar.gz
+1）检查是否可以ping通接口板IP地址，ping 192.168.3.2，如果无法ping通，本次操作结束；
+2）adb devices检查是否有设备，如果没有，执行adb connect 192.168.3.2:5555
+3）执行adb push code/output/年-月日-时分/SC206E/etc.tar.gz /etc/etc.tar.gz
+说明：路径中的"年-月日-时分"为最近一次编译的固件包
+4）检查adb推到接口板上的/etc/etc.tar.gz是否和本地的文件一致？
+// 本地etc.tar.gz文件md5查看：
+md5sum code/output/年-月日-时分/SC206E/etc.tar.gz
+//接口板etc.tar.gz文件md5查看命令：
+adb shell
+输入用户名密码：root/oelinux123
+md5sum /etc/etc.tar.gz
+// 如果不一样，提示错误信息并结束本次操作；
+5）在接口板上执行命令reboot -f，重启接口板；
+
+技能3：算法板，增量升级，单独升级io_services
+1）检查是否存在code/output/年-月日-时分/RK3588/io_services文件，如果不存在，本操作结束；
+2）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+3）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本操作结束；
+4）执行如下命令，将deb升级包拷贝到算法板；
+scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/output/年-月日-时分/RK3588/io_services /root/
+5）登入算法板并执行升级命令；
+mv /root/io_services /usr/local/bin/io_services
+chmod 777 /usr/local/bin/io_services
+
+技能4：算法板，增量升级，单独升级fjslam_api_node
+1）检查是否存在code/output/年-月日-时分/RK3588/fjslam_api_node文件，如果不存在，本操作结束；
+2）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+3）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本操作结束；
+4）执行如下命令，将deb升级包拷贝到算法板；
+scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/output/年-月日-时分/RK3588/fjslam_api_node /root/
+5）登入算法板并执行升级命令；
+mv /root/fjslam_api_node /fjslam_lib/fjslam_alg/lib/fjslam_api/fjslam_api_node
+chmod 777 /fjslam_lib/fjslam_alg/lib/fjslam_api/fjslam_api_node
+
+技能5：算法板，增量升级，单独升级fj_execute
+1）检查是否存在code/output/年-月日-时分/RK3588/fj_execute文件，如果不存在，本操作结束；
+2）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+3）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本操作结束；
+4）执行如下命令，将deb升级包拷贝到算法板；
+scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/output/年-月日-时分/RK3588/fj_execute /root/
+5）登入算法板并执行升级命令；
+mv /root/fj_execute /usr/local/bin/fj_execute
+chmod 777 /usr/local/bin/fj_execute
+
+技能6：算法板，增量升级，单独升级fj_dbg.sh
+1）检查是否存在code/output/年-月日-时分/RK3588/fj_dbg.sh文件，如果不存在，本操作结束；
+2）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+3）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本操作结束；
+4）执行如下命令，将deb升级包拷贝到算法板；
+scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/output/年-月日-时分/RK3588/fj_dbg.sh /root/
+5）登入算法板并执行升级命令；
+mv /root/fj_dbg.sh /usr/local/bin/fj_dbg.sh
+chmod 777 /usr/local/bin/fj_dbg.sh
+
+技能10：接口板，增量升级，升级本次修改的软件
+1）检查是否可以ping通接口板IP地址，ping 192.168.3.2，如果无法ping通，本次操作结束；
+2）adb devices检查是否有设备，如果没有，执行adb connect 192.168.3.2:5555
+3）检查code/output/年-月日-时分/SC206E/etc目录下是否存在文件：btservice/camservice/ch9434.ko/fj_ker.ko/keyservice/uiservice
+   如果存在的话，使用adb push命令推送到接口板目录：/data/etc/
+   说明：路径中的"年-月日-时分"为最近一次编译的固件包
+4）检查code/output/年-月日-时分/SC206E/etc/init.d目录是否存在文件：init_qti/S30BoardInit/S31ttyInit/S32UsbFsFormat/S33AutoTest
+   如果存在的话，使用adb push命令推送到接口板目录：/data/etc/init.d/
+5）检查code/output/年-月日-时分/SC206E/etc/lib64目录是否存在文件：libbluetooth.so/libfjservice.so/libql_bluetooth.so/libql_bt.so
+   如果存在的话，使用adb push命令推送到接口板目录：/data/etc/lib64/
+6）检查code/output/年-月日-时分/SC206E/etc/shell目录是否存在文件：fj_daemon/fj_dbg.sh/fj_execute/fj_iot.sh/fj_log.sh
+   如果存在的话，使用adb push命令推送到接口板目录：/data/etc/shell/
+7）检查code/output/年-月日-时分/SC206E/etc/ota目录是否存在文件：firmwareUpdate.sh
+   如果存在的话，使用adb push命令推送到接口板目录：/data/etc/ota/
+8）登入接口板，对步骤3～7拷贝的文件，分别增加可执行权限
+adb shell
+输入用户名密码：root/oelinux123
+9）接口板上执行命令reboot -f，重启接口板；
+
+场景一：全量固件更新流程
+1）按照提示词中提到的wifi热点名称，连接接口板热点，wifi密码：12345678，如果连接失败，本操作结束；
+2）按照技能1的说明，全量更新算法板应用软件deb包；
+3）按照技能2的说明，全量更新接口板应用软件etc.tar.gz包；
+4）等待接口板和算法板重启
+5）重新连接口板wifi，检查是否可以ping通192.168.3.2，如果不通，等待5分钟后退出；
+6）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+6）检查是否可以ping通10.33.68.254，如果不通，等待5分钟后退出；
+
+场景二：增量固件更新流程
+1）按照提示词中提到的wifi热点名称，连接接口板热点，wifi密码：12345678，如果连接失败，本操作结束；
+2）执行技能3
+3）执行技能4
+4）执行技能5
+5）执行技能6
+6）执行技能10
+7）等待接口板和算法板重启
+8）重新连接口板wifi，检查是否可以ping通192.168.3.2，如果不通，等待5分钟后退出；
+9）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+10）检查是否可以ping通10.33.68.254，如果不通，等待5分钟后退出；

@@ -1,0 +1,27 @@
+1 接口板
+1）代码仓：ssh://git@git.fjdynamics.com:19022/loeLi/r2112_receiver_2.0.git 分支：master
+2）进入代码目录：cd code/SC206E/r2112_receiver_2.0
+3）回退版本修改：git checkout -- quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/version
+4）更新最新代码：git pull，密码：Li&Lin4$，执行失败时结束本次操作
+5）git添加本次修改的文件
+6）git commit -m "[R2112] V10F，需求编号-需求描述"
+   说明："需求编号-需求描述"为传入的WORKFLOW/MODIFY/需求编号-需求描述.md文件名称，例如：C.4.g-支持算法板安全关机功能
+7）git push origin master
+
+2 算法板，ioservice
+1）代码仓：ssh://git@git.fjdynamics.com:19022/fjst_linux/io_services.git  分支：r2112_v10f_dev
+2）进入代码目录：cd code/RK3588/io_services
+3）更新最新代码：git pull
+4）git添加本次修改的文件
+5）git commit -m "[R2112] V10F，需求编号-需求描述"
+   说明："需求编号-需求描述"为传入的WORKFLOW/MODIFY/需求编号-需求描述.md文件名称，例如：C.4.g-支持算法板安全关机功能
+6）git push origin r2112_v10f_dev
+
+3 算法板，rootfs
+1）代码仓：ssh://git@git.fjdynamics.com:19022/fjst_linux/rootfs_data.git 分支：r2112_v10f_dev
+2）进入代码目录：cd code/RK3588/rootfs_data
+3）更新最新代码：git pull
+4）git添加本次修改的文件
+5）git commit -m "[R2112] V10F，需求编号-需求描述"
+   说明："需求编号-需求描述"为传入的WORKFLOW/MODIFY/需求编号-需求描述.md文件名称，例如：C.4.g-支持算法板安全关机功能
+6）git push origin r2112_v10f_dev
