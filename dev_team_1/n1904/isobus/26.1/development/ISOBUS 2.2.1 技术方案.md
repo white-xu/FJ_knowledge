@@ -54,9 +54,9 @@
   - `materialBinMap`
   - priority channel / priority boom 规则
 - 当前架构默认“同时只消费一个 TC 对象池的展示态”，缺少多 TC 有效对象池集合、当前激活 TC 索引、空 TC 过滤结果等能力。
-- `WorkJiMuManager.getOrCreateChannelNode()` 当前创建 channel node 后，会直接构造一个新的 `GrdGeo` 并调用 `channelNode.setGeo(grdGeo)`，默认一个通道只挂一份处方图。
+- `WorkJiMuManager.addIsoBusJitcNode()` 当前按真实 `channelId -> section` 结构创建算法树，不会为单通道多料箱额外生成虚拟通道。
 - `WorkJiMuManager.changeGeo()` 当前从 `TCViewManager.getGeoParamInfo()` 读取单个 `GeoParamInfo`，再把同一个 `grdGeo` 广播给所有 channel node。
-- `WorkJiMuManager.checkOverlapParams()` 当前也只读取单个 `GeoParamInfo.defaultRate / rateLatencyTime / leavingTreatmentType`，没有区分 channel 与 bin 维度。
+- 当前算法回调仍是单通道单结果口径，缺少“同一通道下多处方图一次回调返回”的能力。
 
 ### 3.3 已确认业务前提
 
@@ -76,8 +76,8 @@
 3. TC 面板只有一种展开态，不能满足收起后弱展示、展开后强交互的需求。
 4. 现有空 TC 不能仅依据“是否有对象”判断，因为有些机具虽然会上报 `DET type = 2/4` 等对象和 DDI 状态，但仍不具备完整 TC 控制能力。
 5. 当前处方图配置链路是“单处方图 -> 单 `GeoParamInfo` -> 广播到所有 channel”，无法支撑多通道分别配置不同处方图。
-6. 当前单通道多料箱虽然已有 `materialBinMap` 和 `binId` 基础数据，但处方图状态没有 `binId` 维度，无法做到一个通道下多个料箱各自绑定不同 `GrdGeo`。
-7. `getOrCreateChannelNode()` 每次都会重新执行 `channelNode.setGeo(new GrdGeo())`，如果不调整初始化语义，后续多料箱处方图容易在节点重建时被覆盖。
+6. 当前单通道多料箱虽然已有料箱基础数据，但算法层没有 `prescriptionId` 维度，无法做到同一通道下多份处方图分别计算、分别回传速率。
+7. 当前算法回调只能返回 `Map<channelId, rate>`，不能一次性返回同一通道下多份处方图的 rate 结果。
 
 ## 4. 总体设计原则
 
@@ -86,7 +86,7 @@
 - `isobustc` 负责“对象池有效性判定、当前激活 TC 数据集切换、底层对象池状态同步”。
 - `isobusui` 负责“按钮显隐、面板缩放、当前展示态切换、交互约束”。
 - `ImplementStatusManager` 继续负责“当前激活机具配置态”的缓存与派发，不承担对象池解析逻辑。
-- `PrescriptionDataManager` / `TCViewManager` 负责维护 `channel/bin -> GeoParamInfo` 的绑定关系，不直接操作 JITC 节点树。
+- `PrescriptionDataManager` / `TCViewManager` 负责维护 `channel/prescriptionId -> GeoParamInfo` 的绑定关系，不直接操作 JITC 节点树。
 - `WorkJiMuManager` 负责把处方图绑定关系下沉到 `IPointPartitionTreeNode`，并在 root 重建、通道重建后重新回放。
 - 多 TC 的顺序、编号和首要机具判定依赖外部项目当前选中的 `ToolBean` 列表顺序，ISOBUS 库只消费结果。
 
@@ -96,14 +96,14 @@
 - 虚拟机具路径保持原逻辑，不纳入多 TC 切换。
 - 优先通道、ALL 逻辑、区段/速率逻辑尽量复用现有实现。
 - 当前多 TC 能力按“最多 2 个有效 TC”设计，先满足现网场景，不额外为 N 路 TC 做抽象优化。
-- 单通道单料箱场景继续兼容现有单 `GeoParamInfo` 语义，旧 `setGeo(grdGeo)` 保留并内部兼容到默认 bin。
-- 单通道多料箱优先采用“同一 channel node 下按 `binId` 维护多份 `GrdGeo`”的实现，不复制虚拟 channel node，避免影响现有 `boomId`、section、重叠率与上报逻辑。
+- 单通道单料箱场景继续兼容现有单 `GeoParamInfo` 语义，旧 `setGeo(grdGeo)` / `setGeos(geo)` 保留并内部兼容到默认 `prescriptionId = 0`。
+- 单通道多料箱优先采用“同一 channel node 下按 `prescriptionId` 维护多份 `GrdGeo`”的实现，不复制虚拟 channel node，避免影响现有 `boomId`、section 与区段状态结构。
 
 ### 4.3 状态原则
 
 - “当前激活 TC” 与 “当前展示 channel” 必须分层管理，禁止混用。
-- 算法通道主键继续沿用 `ChannelEntity.boomId`；料箱主键沿用 `MaterialBin.binId`，两者不能混成一个 id。
-- “当前激活 TC”“当前选中 channel”“当前选中 bin”必须三层解耦。
+- 算法通道主键继续沿用 `ChannelEntity.boomId`；多处方图区分键使用 `prescriptionId`。
+- “当前激活 TC”“当前选中 channel”“当前选中处方图”必须三层解耦。
 - 面板缩放只影响展示能力，不改变当前激活 TC，也不改变当前选中通道。
 - 收起态不允许切换 TC，也不允许切换 channel；展开态恢复完整交互。
 - TC 编号与优先级必须稳定，不能因对象池重载而交换顺序，除非外部项目重建了 `ToolBean` 选中顺序。
@@ -261,89 +261,102 @@ void syncAppliedToolOrder(List<IsoBusToolEntity> appliedToolList);
 
 ### 5.4.1 设计目标
 
-- 多通道机具下，每个 channel 都可以独立绑定自己的处方图、默认速率和处方参数。
-- 单通道多料箱机具下，同一个 channel 可以按 `binId` 绑定多份 `GrdGeo`，支持一个通道下多个料箱分别使用不同处方图。
-- 算法侧、APP 侧、机具 ECU 侧都必须以同一组 `channelId + binId` 绑定关系识别处方图与速率，避免串料箱或串通道。
+- 多通道机具下，每个真实 channel 都可以独立绑定自己的处方图。
+- 单通道多料箱机具下，同一个真实 channel 可以同时绑定多份处方图，并通过 `prescriptionId` 区分。
+- 算法侧需要一次回调返回全部通道下全部处方图的 rate 结果，结果结构统一为 `Map<channelId, Map<prescriptionId, Double>>`。
 
 ### 5.4.2 实现口径
 
-- 需求文档中的“单通道多料箱转换成多通道结构”，本方案解释为“逻辑多通道化”：
-  - UI 与配置态按 `channelId + binId` 拆分独立绑定关系。
-  - JITC 根节点仍保留真实 channel 树，不复制虚拟 `channelNode` 和 section 子树。
-  - 真正的多料箱能力通过 `channelNode.setGeo(binId, grdGeo)` 落到通道节点内部。
-- 这样可以复用当前 `boomId` 对应的 section/重叠率/速率通道口径，减少对现有 TC 数据结构的破坏。
+- `WorkJiMuManager.addIsoBusJitcNode()` 已经明确当前算法树按真实 `channelId -> section` 结构创建节点，因此本次不新增虚拟通道，不改 channel/section 树形结构。
+- 多通道场景下，多个真实 channel 分别设置各自处方图。
+- 单通道多料箱场景下，多个料箱映射为同一 channel 下的多个 `prescriptionId`；料箱与 `prescriptionId` 的对应关系留在 APP 侧维护，不下沉到算法节点主键。
+- 真正的多处方图能力通过 `tcParam.setGeos(prescriptionId, geo)`、`channelNode.setGeo(prescriptionId, geo)` 落到真实 channel node 内部。
+- 同一 channel 下的每个 `prescriptionId` 都应绑定独立 `GrdGeo` 实例，不共享处方图内部索引结构，避免多处方结果互相覆盖。
 
 ### 5.4.3 状态模型
 
-建议新增通道/料箱维度的处方图绑定模型：
+建议新增通道/处方图维度的绑定模型：
 
 ```java
-class ChannelBinGeoBinding {
+class ChannelPrescriptionGeoBinding {
     int channelId;              // 沿用 ChannelEntity.boomId
-    long binId;                 // 沿用 MaterialBin.binId
-    long prescriptionId;
+    int prescriptionId;         // 算法侧处方图区分键
     GrdGeo grdGeo;
-    double defaultRate;
-    long rateLatencyTime;
-    int leavingTreatmentType;
     boolean selected;
+    Long materialBinId;         // 仅 APP 侧可选维护，不参与算法主键
 }
 ```
 
 建议缓存结构：
 
 ```java
-Map<Integer, Map<Long, ChannelBinGeoBinding>> channelBinGeoBindingMap;
+Map<Integer, Map<Integer, ChannelPrescriptionGeoBinding>> channelPrescriptionGeoBindingMap;
 ```
 
 说明：
 
-- 单通道单料箱：`channelId` 下只存在一个 bin 绑定，可继续兼容旧逻辑。
-- 多通道单料箱：每个 channel 下各有一个 bin 绑定。
-- 单通道多料箱：同一个 `channelId` 下存在多个 `binId` 绑定。
-- 后续若算法层需要缓存比较，可按 `(channelId, binId, prescriptionId)` 构造 key，而不是继续复用单个 `mGeoParamInfo`。
+- 单通道单处方：`channelId` 下只存在一个 `prescriptionId = 0` 的绑定，可继续兼容旧逻辑。
+- 多通道单处方：每个 channel 下各有一个默认处方图绑定。
+- 单通道多料箱：同一个 `channelId` 下存在多个 `prescriptionId` 绑定；若业务需要区分料箱，由 APP 侧保存 `materialBinId -> prescriptionId` 映射。
+- 后续算法层若需要缓存比较，可按 `(channelId, prescriptionId)` 构造 key，而不是继续复用单个 `mGeoParamInfo`。
 
 ### 5.4.4 核心改造
 
-1. 处方图选择态从“全局单处方图”升级为“按 channel/bin 绑定处方图”。
-2. `TCViewManager` 不再只保存一个 `GeoParamInfo`，而是保存当前激活 TC 下所有 channel/bin 的绑定关系。
-3. `WorkJiMuManager.changeGeo()` 不再把同一个 `grdGeo` 广播到所有通道，而是按 `channelId -> binId -> grdGeo` 精确下发。
-4. `WorkJiMuManager.getOrCreateChannelNode()` 只负责确保 channel node 存在，并初始化多 bin geo 容器；不能每次重建时覆盖已有 bin 绑定。
-5. `checkOverlapParams()` 与 `changeOverlapParams()` 需要从单个 `GeoParamInfo` 读取，升级为按 `channelId + binId` 解析 `defaultRate / rateLatencyTime / leavingTreatmentType`。
+1. 处方图选择态从“全局单处方图”升级为“按 `channelId + prescriptionId` 绑定处方图”。
+2. `TCParam` 增加 `geosByPrescription`、`getGeos(prescriptionId)`、`setGeos(prescriptionId, geo)`、`getPrescriptionIds()`。
+3. `PointPartitionTreeNode` 增加 `lastRateByPrescription`、`setGeo(prescriptionId, geo)`、`get/setLastRate(prescriptionId)`。
+4. `JitcCore.getTcSignal()` 在现有 channel/section 逻辑外增加一层 `prescriptionId` 计算，统一输出 `rateByChannelByPrescription`。
+5. `JitcListener` 统一切换到 `onTCUpdateByPrescription(...)`，旧 `onTCUpdate(...)` 口径退出使用。
 
 ### 5.4.5 接口建议
 
-建议在 `IPointPartitionTreeNode` 增加重载接口：
+建议按算法侧最小改动口径补齐以下接口：
+
+`TCParam`
 
 ```java
-void setGeo(GrdGeo grdGeo);
-void setGeo(long binId, GrdGeo grdGeo);
-GrdGeo getGeo();
-GrdGeo getGeo(long binId);
-void clearGeo(long binId);
+private GrdGeo geos;
+private Map<Integer, GrdGeo> geosByPrescription;
+GrdGeo getGeos();
+void setGeos(GrdGeo geos);
+GrdGeo getGeos(int prescriptionId);
+void setGeos(int prescriptionId, GrdGeo geo);
+Set<Integer> getPrescriptionIds();
 ```
 
-建议在 `TCViewManager` 增加通道/料箱维度接口：
+`PointPartitionTreeNode`
 
 ```java
-void setGeoParam(int channelId, long binId, long prescriptionId,
-        double defaultRate, long rateLatencyTime, int leavingTreatmentType, GrdGeo grdGeo);
-ChannelBinGeoBinding getGeoParamInfo(int channelId, long binId);
-Map<Integer, Map<Long, ChannelBinGeoBinding>> getAllGeoParamInfo();
-boolean isSameGeo(int channelId, long binId, long prescriptionId);
+private double lastRate;
+private Map<Integer, Double> lastRateByPrescription;
+void setGeo(GrdGeo geo);
+void setGeo(int prescriptionId, GrdGeo geo);
+double getLastRate();
+void setLastRate(double rate);
+double getLastRate(int prescriptionId);
+void setLastRate(int prescriptionId, double rate);
+```
+
+`JitcListener`
+
+```java
+void onTCUpdateByPrescription(long timeStamp,
+        Map<Integer, Map<Integer, Double>> rateByChannelByPrescription,
+        Map<Integer, int[]> tcSignal);
 ```
 
 兼容策略：
 
-- 旧 `setGeoParam(...)`、`setGeo(grdGeo)`、`getGeoParamInfo()` 可以先保留，内部转调到默认 bin。
-- 默认 bin 可直接使用真实 `binId`；若底层未返回料箱 id，再用内部常量兜底，但不建议作为长期方案。
+- 旧 `setGeo(grdGeo)` / `setGeos(geo)` 保留，内部兼容为 `prescriptionId = 0`。
+- 单处方场景通过新回调返回 `channelId -> (0 -> rate)`。
+- 旧 `onTCUpdate(...)` 不再作为最终保留口径，上层需要统一迁移到 `onTCUpdateByPrescription(...)`。
 
 ### 5.4.6 生效与回放时机
 
-- 用户在处方图设置页确认某个 channel/bin 的处方图时，立即更新绑定关系并下发到算法树。
-- 当前激活 TC 切换时，只回放当前激活 TC 对应的 channel/bin 绑定关系。
-- 对象池重建、JITC root 重置、channel 节点重建时，需要重新遍历绑定关系回放 `setGeo(binId, grdGeo)`。
-- 某个 bin 解绑处方图或处方图被删除时，需要清理对应 bin 的 geo，而不是清空整个 channel。
+- 用户在处方图设置页确认某个 `channelId + prescriptionId` 的处方图时，立即更新绑定关系并下发到算法树。
+- 当前激活 TC 切换时，只回放当前激活 TC 对应的 `channelId + prescriptionId` 绑定关系。
+- 对象池重建、JITC root 重置、channel 节点重建时，需要重新遍历绑定关系回放 `setGeo(prescriptionId, grdGeo)`。
+- 某个处方图解绑或处方图被删除时，只清理对应 `prescriptionId` 的 geo，不清空整个 channel。
 
 ## 6. 模块改造设计
 
@@ -487,33 +500,32 @@ class TcSwitchItem {
 
 改造重点：
 
-- `PrescriptionActivity.doSubmitPrescription()` 由“提交当前全局处方图”改为“提交当前 `channelId + binId` 对应的处方图”。
-- `PrescriptionDataManager` 由单 `geoInfo` 缓存升级为“当前编辑上下文 + 当前预览 geoInfo + 全量绑定关系”。
-- 地图层如果本轮仍只允许展示一份处方图，则默认展示当前正在编辑或预览的 `channel/bin` 处方图，不要求同时叠加所有 bin 的地图渲染。
+- `PrescriptionActivity.doSubmitPrescription()` 由“提交当前全局处方图”改为“提交当前 `channelId + prescriptionId` 对应的处方图”。
+- `PrescriptionDataManager` 由单 `geoInfo` 缓存升级为“当前编辑上下文 + 当前预览 geoInfo + 全量处方图绑定关系”。
+- 地图层如果本轮仍只允许展示一份处方图，则默认展示当前正在编辑或预览的 `channel/prescriptionId` 处方图，不要求同时叠加所有处方图。
 
 建议新增上下文字段：
 
 ```java
 int currentEditingChannelId;
-long currentEditingBinId;
-Map<Integer, Map<Long, IGeoInfo>> channelBinGeoInfoMap;
+int currentEditingPrescriptionId;
+Map<Integer, Map<Integer, IGeoInfo>> channelPrescriptionGeoInfoMap;
 ```
 
 ### 6.3.2 TCViewManager / ImplementStatusManager
 
 改造重点：
 
-- `TCViewManager` 的单 `GeoParamInfo` 缓存升级为 `channel/bin` 维度缓存。
-- `TCViewManager.isSameGeo(...)` 从“只比较处方图 id”升级为“比较指定 `channelId + binId` 下的处方图是否变化”。
-- `ImplementStatusManager` 继续提供 `materialBinMap`，并补充“channel 默认 bin / 当前选中 bin”的解析能力，供 `WorkJiMuManager` 和设置页复用。
+- `TCViewManager` 的单 `GeoParamInfo` 缓存升级为 `channel/prescriptionId` 维度缓存。
+- `TCViewManager.isSameGeo(...)` 从“只比较处方图 id”升级为“比较指定 `channelId + prescriptionId` 下的处方图是否变化”。
+- `ImplementStatusManager` 继续提供 `materialBinMap`，但料箱与 `prescriptionId` 的对应关系放在 APP 侧维护，不作为算法节点主键。
 
 建议新增方法：
 
 ```java
 List<MaterialBin> getMaterialBinsByChannel(int channelId);
-long getDefaultBinId(int channelId);
-long getCurrentSelectedBinId(int channelId);
-Map<Integer, Map<Long, ChannelBinGeoBinding>> getAllGeoParamInfo();
+Map<Integer, Map<Long, Integer>> getChannelBinPrescriptionMapping();
+Map<Integer, Map<Integer, ChannelPrescriptionGeoBinding>> getAllGeoParamInfo();
 ```
 
 ### 6.3.3 WorkJiMuManager / IPointPartitionTreeNode
@@ -522,25 +534,28 @@ Map<Integer, Map<Long, ChannelBinGeoBinding>> getAllGeoParamInfo();
 
 - `getOrCreateChannelNode()`：
   - 保留当前 channel node 创建逻辑。
-  - 不再无条件覆盖 `channelNode.setGeo(new GrdGeo())`。
-  - channel node 首次创建时只做多 bin geo 容器初始化。
+  - 与 `addIsoBusJitcNode()` 一致，继续按真实 `channelId -> section` 建树。
+  - 不为单通道多料箱额外创建虚拟 channel。
 - `changeGeo()`：
-  - 输入从单个 `GeoParamInfo` 升级为当前激活 TC 的全量 `channel/bin` 绑定集合。
-  - 逐个 channelNode 调用 `setGeo(binId, grdGeo)`。
-  - 需要支持“只更新某个 bin”“清除某个 bin”“root 重建后全量回放”三种模式。
-- `geoParamInfoEquals(...)`：
-  - 由单对象比较升级为 channel/bin 粒度的比较，或直接改成版本号/hash 比较。
-- `checkOverlapParams()`：
-  - 当前通过 `getChannelMaterialBean(channelEntity)` 只取一个料箱，不足以覆盖多 bin 场景。
-  - 后续应按当前绑定的 `binId` 读取 `defaultRate / rateLatencyTime / leavingTreatmentType`。
+  - 输入从单个 `GeoParamInfo` 升级为当前激活 TC 的全量 `channel/prescriptionId` 绑定集合。
+  - 逐个 channelNode 调用 `setGeo(prescriptionId, grdGeo)`。
+  - 需要支持“只更新某个处方图”“清除某个处方图”“root 重建后全量回放”三种模式。
+- `getGeoParamInfo()` / `geoParamInfoEquals()`：
+  - 由单对象缓存比较升级为 `channelId + prescriptionId` 维度比较。
+  - 至少需要支持“按指定 channel/prescription 检测变化”和“全量绑定集合对比”两种用法。
+- `JitcListener`：
+  - 旧 `onTCUpdate(...)` 退出使用。
+  - 上层统一消费 `onTCUpdateByPrescription(...)`。
+- `JitcCore.getTcSignal()`：
+  - 保留现有 channel/section 计算逻辑。
+  - 新增 `prescriptionId` 维度遍历与聚合输出。
 
 ### 6.3.4 关键方法清单
 
 - `app/src/main/java/com/fj/smartkit/manager/jimu/WorkJiMuManager.java`
+  - `addIsoBusJitcNode(...)`
   - `getOrCreateChannelNode(...)`
   - `changeGeo(...)`
-  - `checkOverlapParams()`
-  - `checkOverlapParams(int boomId, ...)`
   - `getGeoParamInfo()`
   - `geoParamInfoEquals(...)`
 - `app/src/main/java/com/fj/smartkit/ui/activity/setting/PrescriptionActivity.java`
@@ -550,7 +565,10 @@ Map<Integer, Map<Long, ChannelBinGeoBinding>> getAllGeoParamInfo();
   - `getGeoInfo()`
 - 外部依赖：
   - `TCViewManager`
-  - `IPointPartitionTreeNode`
+  - `JitcListener`
+  - `TCParam`
+  - `PointPartitionTreeNode`
+  - `JitcCore`
   - `ImplementStatusManager`
 
 ## 7. 关键状态流转
@@ -602,21 +620,22 @@ isobustc 对象池同步完成
 ## 7.4 处方图设置与算法回放
 
 ```text
-用户在处方图页选择 channel/bin 并点击确认
--> PrescriptionActivity 带着 channelId + binId 提交 previewBean + geoInfo
--> TCViewManager 更新 channelBinGeoBindingMap
+用户在处方图页选择 channel/prescriptionId 并点击确认
+-> PrescriptionActivity 带着 channelId + prescriptionId 提交 previewBean + geoInfo
+-> TCViewManager 更新 channelPrescriptionGeoBindingMap
 -> WorkJiMuManager.resetGeoInfo()
 -> WorkJiMuManager.changeGeo(...)
--> 遍历当前激活 TC 的 channel/bin 绑定关系
+-> 遍历当前激活 TC 的 channel/prescriptionId 绑定关系
 -> getOrCreateChannelNode(channelId)
--> channelNode.setGeo(binId, grdGeo)
--> checkOverlapParams(channelId, binId 对应参数)
--> 后续算法按 channelId + binId 输出/消费速率
+-> channelNode.setGeo(prescriptionId, grdGeo)
+-> JitcCore.getTcSignal() 遍历当前 channel 下全部 prescriptionId
+-> listener.onTCUpdateByPrescription(...)
+-> 上层按 channelId + prescriptionId 读取 rate；若是多料箱场景，再由 APP 映射回具体料箱
 
 对象池重建或 channelNode 重建
 -> 重新创建 root/channelNode
--> 从 TCViewManager 读取当前激活 TC 的 channelBinGeoBindingMap
--> 逐个回放 setGeo(binId, grdGeo)
+-> 从 TCViewManager 读取当前激活 TC 的 channelPrescriptionGeoBindingMap
+-> 逐个回放 setGeo(prescriptionId, grdGeo)
 ```
 
 ## 8. 兼容性与风险
@@ -628,8 +647,9 @@ isobustc 对象池同步完成
 - 现有 `ALL + channel` 逻辑保留，不与“多 TC 切换”复用同一列表。
 - 区段阈值配置继续由外部 `CommonConfig` 提供，ISOBUS 库只消费结果。
 - TC 顺序规则继续留在外部项目，ISOBUS 库不额外维护平行业务模型。
-- 单通道单料箱继续兼容当前处方图设置方式，不要求业务层一次性迁移全部调用点。
-- 当前 `OverviewActivity` 已有的 `materialBinMap`、`binId` 结构可直接复用，不需要为多料箱重新定义一套料箱模型。
+- 单通道单处方继续兼容当前处方图设置方式，不要求业务层一次性迁移全部调用点。
+- 单处方结果仍通过新回调返回，只是 `prescriptionId = 0`。
+- 当前 `OverviewActivity` 已有的 `materialBinMap` 可继续复用，但它只负责料箱展示与映射，不直接作为算法主键。
 
 ### 8.2 风险点
 
@@ -641,10 +661,12 @@ isobustc 对象池同步完成
 6. 当前方案依赖外部项目及时同步 `ToolBean -> IsoBusToolEntity(toolID)` 顺序；若外部顺序未先同步，库内无法正确判定优先 TC。
 7. 当前方案按最多 2 个有效 TC 设计，若后续出现 3 个及以上有效 TC，需要重新评估按钮容器与状态模型。
 8. 当前手头的多个有效模拟器或机具 VCU 对象池均为有效对象池，缺少真实“无效 TC / 空 TC”样本，空 TC 过滤规则当前主要基于对象池结构分析，缺少实机回归验证。
-9. `PrescriptionDataManager`、`TCViewManager` 当前都是单实例单状态缓存，若直接堆叠多 channel/bin 数据而不做上下文拆分，容易出现预览态与生效态串用。
-10. `WorkJiMuManager.getOrCreateChannelNode()` 当前会在通道重建时重新设置空 `GrdGeo`，若 SDK 没有增量接口，root 重建后可能丢失已绑定的 bin 处方图。
-11. `checkOverlapParams()` 目前只按单料箱读取处方参数，若默认速率、延时、离开处理类型在不同 bin 下不同，则需要同步改成 bin 维度，否则算法参数和处方图会不一致。
-12. 地图处方图展示当前只有单份 `IGeoInfo` 口径，如果产品后续要求概览页同时看到多个 bin 的处方图叠加，需要另行设计地图渲染策略。
+9. `PrescriptionDataManager`、`TCViewManager` 当前都是单实例单状态缓存，若直接堆叠多 channel/prescription 数据而不做上下文拆分，容易出现预览态与生效态串用。
+10. 旧 `onTCUpdate(...)` 被移除后，所有上层监听方都必须切换到 `onTCUpdateByPrescription(...)`；如果有遗漏，会直接影响作业期速率消费。
+11. 单通道多料箱场景里，`prescriptionId` 与具体料箱的映射在 APP 侧维护；若映射关系不稳定，会出现算法结果正确但业务指向错误的问题。
+12. `getPrescriptionIds()`、`setGeos(geo)` 与 `setGeos(prescriptionId, geo)` 的兼容回退语义如果实现不一致，容易导致单处方场景与多处方场景输出不一致。
+13. 对象池重建后如果没有重新回放同一 channel 下全部 `prescriptionId` 的 geo，算法树会退回到单处方状态。
+14. 地图处方图展示当前只有单份 `IGeoInfo` 口径，如果产品后续要求概览页同时看到多个处方图叠加，需要另行设计地图渲染策略。
 ## 9. 测试建议
 
 ## 9.1 功能用例
@@ -661,9 +683,10 @@ isobustc 对象池同步完成
 10. 无料箱 ISOBUS 机具收起态：隐藏速率。
 11. 对象池仅存在 `DET type = 2/4` 等状态对象时：不进入有效 TC 列表。
 12. 多通道机具分别给 channel1/channel2 绑定不同处方图：算法节点只更新对应 channel，不互相覆盖。
-13. 单通道双料箱机具分别给 `bin1/bin2` 绑定不同处方图：同一 channel node 下可同时读取到两份 `GrdGeo`。
-14. 更新 `bin1` 处方图时：`bin2` 的处方图与默认速率参数保持不变。
-15. root 重建、TC 重连或切换回当前机具后：已保存的 channel/bin 处方图可以自动回放。
+13. 单通道双料箱机具分别映射为 `prescriptionId=101/102`：同一 channel node 下可同时读取到两份 `GrdGeo`。
+14. 单通道单处方机具：新回调返回 `channelId -> (0 -> rate)`，旧业务逻辑可以按默认处方消费。
+15. 同一 channel 下新增第三份处方图时：原有处方图 rate 结果不受影响，且一次回调同时返回三份结果。
+16. root 重建、TC 重连或切换回当前机具后：已保存的 channel/prescription 处方图可以自动回放。
 
 ## 9.2 回归用例
 
@@ -673,8 +696,9 @@ isobustc 对象池同步完成
 4. 对象池重载后面板可正确恢复。
 5. 外部修改 `CommonConfig.sMaxSectionCountWithMinSectionWidth` 后，收起态区段宽度策略跟随变化。
 6. 由于当前缺少真实无效 TC 样本，需通过构造对象池样本、日志回放或后续实机补测验证空 TC 过滤逻辑。
-7. 处方图页、概览页、地图色阶、作业中算法参数读取在多 channel/bin 场景下口径一致。
-8. 单通道单料箱老数据、老处方图、旧接口调用在升级后仍可正常生效。
+7. 处方图页、概览页、地图色阶、作业中算法参数读取在多 channel/prescription 场景下口径一致。
+8. 单通道单处方老数据、老处方图、旧 `setGeo(grdGeo)` 调用在升级后仍可正常生效。
+9. 所有上层监听方都已切换为 `onTCUpdateByPrescription(...)`，不存在旧回调漏改。
 
 ## 10. 实施建议
 
@@ -682,7 +706,7 @@ isobustc 对象池同步完成
 
 1. `isobustc` 先补齐有效 TC 列表、空 TC 过滤与“外部应用顺序同步”能力。
 2. `isobusui` 接入 TC 切换条，先完成展开态多 TC 切换。
-3. 增加 `channel/bin` 维度的处方图绑定状态，并同步扩展 `IPointPartitionTreeNode.setGeo(binId, grdGeo)`、`TCViewManager`、`WorkJiMuManager` 的处方图下发链路。
+3. 增加 `channel/prescriptionId` 维度的处方图绑定状态，并同步扩展 `TCParam`、`PointPartitionTreeNode`、`JitcCore`、`JitcListener` 的多处方图接口。
 4. 最后补面板缩放与收起态展示约束，并联调整处方图回放、回归测试与外部区段阈值配置。
 
 这样可以降低一次性改造风险，且便于单步验证。
@@ -699,13 +723,14 @@ isobustc 对象池同步完成
 - 收起态视觉稿：本轮技术方案不约束。
 - 区段阈值来源：外部 `CommonConfig.sMaxSectionCountWithMinSectionWidth`，不在 ISOBUS 库内管理。
 - 算法通道主键：沿用 `ChannelEntity.boomId`。
-- 料箱主键：沿用 `MaterialBin.binId`。
-- 单通道多料箱：优先采用“同一 channel node 下按 `binId` 绑定多份 `GrdGeo`”的落地方式。
-- 旧 `setGeo(grdGeo)` 接口保留，用于兼容单料箱场景。
+- 算法多处方图区分键：统一使用 `prescriptionId`。
+- 单通道多料箱：优先采用“同一 channel node 下按 `prescriptionId` 绑定多份 `GrdGeo`”的落地方式，料箱映射关系留在 APP 侧。
+- 旧 `setGeo(grdGeo)` / `setGeos(geo)` 接口保留，用于兼容单处方场景。
+- 旧 `onTCUpdate(...)` 回调退出使用，统一收敛到 `onTCUpdateByPrescription(...)`。
 
 ## 12. 结论
 
-本轮需求的核心不是单纯加按钮，而是把现有“单对象池 + 单面板展开态 + 单处方图广播”的 TC 展示模型，升级为“有效 TC 集合 + 当前激活 TC + 面板展开/收起双态 + channel/bin 维度处方图绑定”的状态模型。
+本轮需求的核心不是单纯加按钮，而是把现有“单对象池 + 单面板展开态 + 单处方图广播”的 TC 展示模型，升级为“有效 TC 集合 + 当前激活 TC + 面板展开/收起双态 + channel/prescriptionId 维度处方图绑定”的状态模型。
 
-推荐把“空 TC 过滤、当前激活 TC 管理、外部顺序消费”放在 `isobustc`，把“切换按钮显隐、编号展示、缩放态展示”放在 `isobusui`，把“channel/bin 处方图绑定关系与回放”放在 `PrescriptionDataManager + TCViewManager + WorkJiMuManager` 这一条链路中实现。这样分层清晰，也能在不破坏现有 channel/section 结构的前提下，把单通道多料箱需求落到 `channelNode.setGeo(binId, grdGeo)` 的增强能力上。
+推荐把“空 TC 过滤、当前激活 TC 管理、外部顺序消费”放在 `isobustc`，把“切换按钮显隐、编号展示、缩放态展示”放在 `isobusui`，把“channel/prescriptionId 处方图绑定关系与回放”放在 `PrescriptionDataManager + TCViewManager + WorkJiMuManager` 这一条链路中实现。这样分层清晰，也能在不破坏现有 channel/section 结构的前提下，把单通道多料箱需求落到“同一真实 channel 下多 `prescriptionId`”的新接口口径上。
 
