@@ -7,7 +7,7 @@
 - 前置条件：
   - 设备为 V10F，SC206E 与 RK3588 正常启动
   - `/data/mmc2/rk3588_share` 已挂载到 RK3588 对端共享目录
-  - RK3588 侧 `io_services`、`fjslam_api_node` 进程正常运行
+  - RK3588 侧 `io_services` 进程正常运行，`/usr/local/bin/fj_execute export_log` 可执行
   - 接口板 `fjservice` 正在运行
 
 ## 用例 1: 正常导出算法板日志并纳入接口板总包
@@ -32,12 +32,12 @@
 - 预期：
   - 两边导出的文件名规则一致，均为 `<SN>_<YYYY-MM-DD-HH-MM-SS>.zip`。
   - zip 密码均为 `fjdynamics`。
-  - 核心内容一致，至少包含 `lidarapp_log.txt`、`lidarweb_log.txt`、`logs/`、`calibration/` 等网页导出同源内容。
+  - 核心内容一致，至少包含 `lidarweb_log.txt`、`logs/`、`calibration/` 等网页导出同源内容。
 
 ## 用例 3: 算法板导日志失败时接口板总导出继续
 
 - 步骤：
-  1. 临时停掉 RK3588 `fjslam_api_node` 或让 `get_log_file` service 不可用。
+  1. 临时让 `/usr/local/bin/fj_execute export_log` 返回失败，例如重命名 `/fjslam_lib/ipc/lidarapp_log.txt`。
   2. 手簿触发一次“导出日志”。
   3. 检查接口板当天目录和最终 `log.tar.gz`。
 - 预期：
@@ -68,7 +68,7 @@
 ## 用例 6: 串口返回空文件名时失败可见
 
 - 步骤：
-  1. 在 RK3588 侧模拟 `LIDAR_CMD_GET_LOG` 返回空 payload。
+  1. 在 RK3588 侧临时修改 `fj_execute export_log` 使其退出码为 0 但不输出路径，或在 `io_services` 中模拟空返回。
   2. 触发接口板导日志。
   3. 检查当天 `rk3588/` 目录。
 - 预期：
@@ -101,6 +101,7 @@
   - `cat /data/mmc2/log/YYYYMMDD-DAYS/rk3588/export_error.txt`
   - `ls -l /data/mmc2/log/YYYYMMDD-DAYS/rk3588`
 - 算法板：
-  - `rosservice list | grep get_log_file`
+  - `/usr/local/bin/fj_execute export_log`
   - `ls -l /var/www/html/fjslam_data/rk3588_share`
-  - `grep -n "LIDAR_CMD_GET_LOG\\|export log" io_services/fjslam_api 运行日志`
+  - `ls -l /var/www/html/fjslam_data/rk3588_share/temp_log`
+  - `grep -n "LIDAR_CMD_GET_LOG\\|HandleGetLogFile\\|export_log" io_services/fj_execute 运行日志`

@@ -14,7 +14,7 @@
 【背景说明】
 1）电脑直连算法板的usb口后，可以通过网页：http://10.33.68.254:880，将算法板的运行日志导出来；
 2）在V10F设备上，手簿App已经实现通过wifi通道，将接口板运行日志导出的功能；
-3）算法板上当前通过网页导出日志时，调用函数FjslamApiROS::GetLogFileCallback；
+3）算法板上当前通过网页导出日志时，调用函数FjslamApiROS::GetLogFileCallback；本次实现不再复用该回调链路，而是在io_services中直接执行fj_execute脚本完成同内容打包；
 4）算法板上实现与接口板间串口命令交互的源代码：code/RK3588/io_services
 5）算法板和接口板之间的共享目录说明：
 - 算法板侧：/var/www/html/fjslam_data/rk3588_share，配置脚本：code/RK3588/rootfs_data/rk3588/r2112/usr/local/bin/fj_execute
@@ -26,7 +26,7 @@
 2）算法板导日志失败时，接口板总导出记录异常信息，整体不退出继续执行
 3）共享目录不保留算法板原始 `zip`日志包，需要mv移动到/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}/RK3588目录
 4）手簿导出“按天数”参数不在算法板侧等价生效
-5）算法板“topic `get_log_file`”调用链以你的分析为准；
+5）算法板日志打包实现链路以你的分析为准，可不复用现有网页导出调用链；
 6）算法板io_services进程communication_module.cpp增加新命令：#define LIDAR_CMD_GET_LOG 0x0107，用于日志获取通信
 
 【方案约束】
@@ -36,9 +36,9 @@
 4）整体交互过程如下：
 a. 接口板fjservice发送板间串口命令LIDAR_CMD_GET_LOG
 b. 算法板io_services收到命令LIDAR_CMD_GET_LOG
-c. 算法板io_services发布ROS主题：get_log_file
-d. 算法板fjslam_api_node收到ROS消息get_log_file，执行回调FjslamApiROS::GetLogFileCallback
-e. 算法板io_services等待fjslam_api_node处理完成，并将日志压缩包拷贝到共享目录：/var/www/html/fjslam_data/rk3588_share
+c. 算法板io_services直接执行/usr/local/bin/fj_execute中的日志导出脚本
+d. 日志导出脚本按网页导出同等内容生成压缩包
+e. 算法板io_services将日志压缩包拷贝到共享目录：/var/www/html/fjslam_data/rk3588_share
 f. 算法板io_services发送ACK消息给接口板fjservice进程
 g. 接口板fjservice拷贝共享目录/data/mmc2/rk3588_share中的日志压缩包到/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}/rk3588目录
    其中：DAYS=$(($(date +%s) / 86400))
