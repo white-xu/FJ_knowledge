@@ -18,7 +18,7 @@ sudo ip route add 10.33.68.0/24 via 192.168.3.2
 
 4 接口板日志路径
 在接口板上执行命令：DAYS=$(($(date +%s) / 86400))
-/data/etc/fjservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/fj_service.log
+/data/etc/fjservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/fj_service.loghaod
 /data/etc/keyservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/keyservice.log
 /data/etc/uiservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/ui_service.log
 /data/etc/camservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/camservice.log
