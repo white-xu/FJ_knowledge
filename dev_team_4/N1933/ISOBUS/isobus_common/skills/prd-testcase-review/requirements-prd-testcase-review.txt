@@ -1,0 +1,7 @@
+﻿pandas
+openpyxl
+pypdf
+pdfplumber
+chardet
+reportlab
+markitdown[pdf]

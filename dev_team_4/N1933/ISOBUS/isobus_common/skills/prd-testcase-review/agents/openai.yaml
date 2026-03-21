@@ -1,0 +1,4 @@
+interface:
+  display_name: "ISOBUS VCU PRD Testcase Review"
+  short_description: "审 PRD 与测试用例并输出联合评审结果"
+  default_prompt: "Use $prd-testcase-review to review this ISOBUS VCU PRD and testcase set, separate shared base-capability coverage from implement-specific business coverage, identify gaps, and produce Chinese review deliverables."
