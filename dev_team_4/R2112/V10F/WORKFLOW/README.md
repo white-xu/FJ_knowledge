@@ -4,7 +4,7 @@
 2. 将待开发需求做详细描述后，以 `编号-描述.txt` 格式命名，并放到 `WORKFLOW/PRD` 目录下。
 3. 在 `V10F` 目录下打开 `codex --auto-full`，并按如下提示词触发 plan 计划生成。
 
-示例：`$1-prd-analysis WORKFLOW/PRD/编号-描述.txt 帮我分析这个需求`
+示例：`$1-prd-analysis WORKFLOW/PRD/编号-描述.txt 分析这个需求`
 
 4. 前面步骤审核没有问题后，按如下提示词触发代码落地修改。
 
