@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Review"
+  short_description: "审查当前目录最新一次 Git 提交并输出问题与修复建议"
+  default_prompt: "使用 $code-review 检视当前目录最近的一次 git commit，指出问题和修改建议，先不要直接修复。"
