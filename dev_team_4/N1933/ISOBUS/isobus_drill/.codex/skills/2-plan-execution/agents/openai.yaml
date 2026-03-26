@@ -1,0 +1,4 @@
+interface:
+  display_name: "2 Overview Plan"
+  short_description: "Write overview design and development plan."
+  default_prompt: "Use $2-plan-execution to write the overview design and development plan for an ISOBUS drill requirement."

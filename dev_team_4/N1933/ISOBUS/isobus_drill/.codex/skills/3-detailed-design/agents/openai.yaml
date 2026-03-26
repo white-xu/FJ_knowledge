@@ -1,0 +1,4 @@
+interface:
+  display_name: "3 Detailed Design"
+  short_description: "Write detailed software design for drill changes."
+  default_prompt: "Use $3-detailed-design to write the detailed software design for an ISOBUS drill change."

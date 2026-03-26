@@ -1,0 +1,41 @@
+{
+  "skill_name": "prd-quality-auditor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "请审核下面这份 PRD，并输出 PRD Admission Score Report（含 Blocking/Confirm/Hidden Cost）。同时把报告保存为当前目录的 Markdown 文件。\n\nPRD：\n- 功能：订单列表新增“批量导出”按钮\n- 目标：导出当前筛选结果\n- 页面：订单列表页\n- 交互：点击后弹窗选择字段并导出 CSV\n- 规则：最多导出 10 万条\n- 其他：要优化体验，导出要很快\n",
+      "expected_output": "输出结构化准入报告（评分、结论、阻塞问题、确认项、隐性成本），指出 UI 状态缺失、导出失败/取消闭环、字段/接口契约、歧义词（如“很快/优化体验”）与性能/异步任务等隐性成本，并落盘保存报告文件。",
+      "files": [],
+      "expectations": [
+        "包含 Overall Score 与 Core Conclusion",
+        "Blocking Issues 表格包含 Corresponding Skill 列且引用 Skill 1-5",
+        "指出“优化体验/很快”等歧义并给出量化改写方向",
+        "包含并发/大数据量导出等 Hidden Time Cost"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们准备下周开始做“登录与注册”PRD 的开发了。你先用 PRD 质量审计的方式帮我查缺补漏。\n\nPRD 摘要：\n- 支持手机号验证码登录\n- 支持 Apple 登录\n- 失败时提示错误\n- 登录成功进入首页\n- 不需要考虑老用户迁移\n",
+      "expected_output": "主动按 5 项技能审计：补齐 UI/异常/权限/风控/撤销/重试、数据与接口字段、Apple 登录失败与回退闭环、歧义点与隐藏成本（风控、限流、验证码、合规、埋点等），并给出准入评分与结论，保存报告文件。",
+      "files": [],
+      "expectations": [
+        "Blocking Issues 与 Details to Confirm 均有内容（不为空）",
+        "至少识别 1 个 Logical Loop Unclosed 风险",
+        "至少识别 1 个 Data Contract Vague 风险",
+        "报告已保存到 Markdown 文件并回报路径"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "请对这份 PRD 做可实现性与测试可测性审计，输出准入评分报告并保存文件。\n\nPRD：\n- 新增“智能推荐”模块：根据用户兴趣展示相关内容\n- 入口：首页顶部\n- 推荐内容：你觉得合适的内容\n- 需要实时更新\n",
+      "expected_output": "识别强歧义（兴趣/相关/合适/实时），要求明确数据来源、模型/规则、冷启动、可解释性、A/B 与指标、性能与一致性；指出 UI 状态与回退、数据契约与刷新策略、隐藏成本（算法/特征/隐私合规/缓存/监控），并给出可执行补齐清单与落盘文件。",
+      "files": [],
+      "expectations": [
+        "明确指出多处 Ambiguity Detection，并给出可测的改写建议",
+        "包含 Technical Hidden Cost Alerts 且提到合规/隐私或监控其中至少一项",
+        "Overall Score < 80 且结论建议退回补齐"
+      ]
+    }
+  ]
+}
+

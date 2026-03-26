@@ -1,0 +1,4 @@
+interface:
+  display_name: "1 PRD Analysis"
+  short_description: "Audit ISOBUS drill requirement quality."
+  default_prompt: "Use $1-prd-analysis to audit an ISOBUS drill requirement and generate the admission report."
