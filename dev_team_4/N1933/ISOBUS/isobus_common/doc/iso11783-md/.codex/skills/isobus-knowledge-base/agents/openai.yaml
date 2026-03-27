@@ -1,0 +1,4 @@
+interface:
+  display_name: "ISOBUS 知识库"
+  short_description: "基于索引的 ISOBUS 检索技能"
+  default_prompt: "请在本仓库中定位最相关的 ISOBUS 协议条款或参考设计文档，并基于原文给出带来源标注的回答。"
