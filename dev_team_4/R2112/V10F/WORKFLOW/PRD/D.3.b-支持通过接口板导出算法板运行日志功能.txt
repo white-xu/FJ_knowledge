@@ -1,0 +1,45 @@
+【产品说明】
+1）V10F是一款激光雷达扫描仪设备，用于激光雷达点云数据三维建图和接收机测量功能；
+2）V10F设备由接口板和算法板两个CPU拼接而成，算法板和接口板通过串口和usb网口通信；
+3）接口板CPU是高通SC206E智能模组，运行linux系统，通过wifi与手簿App交互；
+4）算法板CPU是瑞芯微RK3588，运行ubuntu+ROS1系统，电脑可以直连算法板usb，实现电脑与算法板网络互通；
+
+【代码说明】
+1）接口板和算法板代码分别存放在code/SC206E和code/RK3588目录
+2）需求分析前，先按照code/代码说明.md文件说明，充分理解当前代码实现框架
+
+【项目文档】
+1）V10F项目文档路径：DOCUMENT/，充分理解当前软件方案和接口文档；
+
+【背景说明】
+1）电脑直连算法板的usb口后，可以通过网页：http://10.33.68.254:880，将算法板的运行日志导出来；
+2）在V10F设备上，手簿App已经实现通过wifi通道，将接口板运行日志导出的功能；
+3）算法板上当前通过网页导出日志时，调用函数FjslamApiROS::GetLogFileCallback；本次实现不再复用该回调链路，而是在io_services中直接执行fj_execute脚本完成同内容打包；
+4）算法板上实现与接口板间串口命令交互的源代码：code/RK3588/io_services
+5）算法板和接口板之间的共享目录说明：
+- 算法板侧：/var/www/html/fjslam_data/rk3588_share，配置脚本：code/RK3588/rootfs_data/rk3588/r2112/usr/local/bin/fj_execute
+- 接口板侧：/data/mmc2/rk3588_share，配置脚本：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/shell/fj_execute
+
+【需求描述】
+1）实现通过手簿App软件在导出接口板日志时，同时将算法板日志保存在接口板日志存放目录：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}/rk3588
+其中：DAYS=$(($(date +%s) / 86400))
+2）算法板导日志失败时，接口板总导出记录异常信息，整体不退出继续执行
+3）共享目录不保留算法板原始 `zip`日志包，需要mv移动到/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}/RK3588目录
+4）手簿导出“按天数”参数不在算法板侧等价生效
+5）算法板日志打包实现链路以你的分析为准，可不复用现有网页导出调用链；
+6）算法板io_services进程communication_module.cpp增加新命令：#define LIDAR_CMD_GET_LOG 0x0107，用于日志获取通信
+
+【方案约束】
+1）算法板日志压缩包通过算法板和接口板之间samba共享目录传输；
+2）接口板导出算法板的日志交互通过算法板和接口板之间的串口通信；
+3）算法板需要导出的日志内容与通过网页http://10.33.68.254:880导出的内容一样；
+4）整体交互过程如下：
+a. 接口板fjservice发送板间串口命令LIDAR_CMD_GET_LOG
+b. 算法板io_services收到命令LIDAR_CMD_GET_LOG
+c. 算法板io_services直接执行/usr/local/bin/fj_execute中的日志导出脚本
+d. 日志导出脚本按网页导出同等内容生成压缩包
+e. 算法板io_services将日志压缩包拷贝到共享目录：/var/www/html/fjslam_data/rk3588_share
+f. 算法板io_services发送ACK消息给接口板fjservice进程
+g. 接口板fjservice拷贝共享目录/data/mmc2/rk3588_share中的日志压缩包到/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}/rk3588目录
+   其中：DAYS=$(($(date +%s) / 86400))
+h. 接口板继续走原有逻辑，将日志压缩后通过wifi通道发给手簿App;

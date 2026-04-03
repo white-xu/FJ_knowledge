@@ -1,0 +1,4 @@
+interface:
+  display_name: "2-plan-execution"
+  short_description: "Execute implementation plans into code changes"
+  default_prompt: "Use $plan-execution to implement a local plan file into minimal, validated code changes and write the modification note to WORKFLOW/MODIFY/."

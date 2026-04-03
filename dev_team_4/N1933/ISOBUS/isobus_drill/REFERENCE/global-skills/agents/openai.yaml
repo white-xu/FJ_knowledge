@@ -1,0 +1,4 @@
+interface:
+  display_name: "MCU Bugfix"
+  short_description: "Minimal MCU fixes with compile closure"
+  default_prompt: "Use $mcu-bugfix to analyze MCU issues, apply the smallest safe fix, and keep compiling until errors are gone."

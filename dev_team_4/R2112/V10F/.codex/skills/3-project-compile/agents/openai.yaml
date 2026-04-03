@@ -1,0 +1,4 @@
+interface:
+  display_name: "3-project-compile"
+  short_description: "Compile and package R2112 deliverables"
+  default_prompt: "Use $project-compile to compile the changed R2112 modules and archive the final artifacts under code/output."

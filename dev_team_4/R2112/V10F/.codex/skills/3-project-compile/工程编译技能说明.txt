@@ -1,0 +1,77 @@
+编译说明
+1 前提条件：创建编译输出件保存目录：code/output/年-月日-时分/，例如：code/output/2026-0313-1810/
+
+2 接口板编译
+接口板编译技能1：编译etc.tar.gz应用软件包
+1）切换到fj普通用户
+2）cd code/SC206E/r2112_receiver_2.0
+3）./fj_build.sh
+4）选择41->输入回车启动编译
+5）生成文件：code/SC206E/r2112_receiver_2.0/output/etc.tar.gz
+
+场景一：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice目录下有文件修改时
+1）执行接口板编译技能1，生成code/SC206E/r2112_receiver_2.0/output/etc.tar.gz，如果有编译报错自动修复
+2）将生成的code/SC206E/r2112_receiver_2.0/output/etc.tar.gz放到目录：code/output/年-月日-时分/SC206E/
+检查提供的WORKFLOW/MODIFY/需求编号-需求说明.md文件，如果下面的文件有修改，执行相应的拷贝动作：
+   限制：只允许拷贝下面白名单里明确列出的文件，不要额外拷贝其他文件到code/output/年-月日-时分/SC206E/etc/
+   特别说明：不要拷贝fjservice文件；fjservice不属于本技能允许自动归档的调试软件包范围
+3）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc
+   如果btservice/camservice/ch9434.ko/fj_ker.ko/keyservice/uiservice有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc
+4）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/init.d
+   如果init_qti/S30BoardInit/S31ttyInit/S32UsbFsFormat/S33AutoTest有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/init.d
+5）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/lib64
+   如果libbluetooth.so/libfjservice.so/libql_bluetooth.so/libql_bt.so有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/lib64
+7）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/shell
+   如果fj_daemon/fj_dbg.sh/fj_execute/fj_iot.sh/fj_log.sh有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/shell
+8）进入目录：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/ota
+   如果firmwareUpdate.sh文件有修改，将修改的文件拷贝到目录：code/output/年-月日-时分/SC206E/etc/ota
+
+3 算法板编译
+算法板编译技能1：编译io_services
+1）普通用户下，执行sudo -s并输入密码Fj123456切换到root帐号
+2）执行sudo docker ps -a | grep fj-cross-compiler-1804-codex，如果没有启动时运行命令：sudo docker start fj-cross-compiler-1804-codex，启动fj-cross-compiler-1804-codex docker环境
+3）执行sudo docker exec -it fj-cross-compiler-1804-codex /bin/bash命令，进入fj-cross-compiler-1804-codex docker环境
+4）cd /mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/io_services
+5）[ ! -e 3rdlibarys ] && ln -sf /mnt/sdb1/code/3rdlibarys 3rdlibarys
+6）./do_build.sh
+7）选择41，输入回车启动编译
+8）如果编译失败，自动分析解决编译问题后，重新编译
+9）等待编译完成，生成文件：/mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/io_services/build_aarch64_Release/io_services
+10）退出fj-cross-compiler-1804-codex docker容器
+11）如果编译成功，拷贝io_services到目录：/mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/rootfs_data/rk3588/r2112/usr/local/bin
+
+算法板编译技能2：打包rootfs应用deb安装包
+1）普通用户下，执行sudo -s并输入密码Fj123456切换到root帐号
+2）cd /mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/RK3588/rootfs_data
+3）./pack_script.sh
+4）选择402->输入回车启动编译
+5）如果编译失败，自动分析解决编译问题后，重新编译
+6）等待打包结束，生成文件：fj-a4-r2112-年月日时分-版本号-校验码.deb
+7）将生成的fj-a4-r2112-年月日时分-版本号-校验码.deb放到目录：code/output/年-月日-时分/RK3588/
+
+算法板编译技能3：编译lidar-code
+1）检查WORKFLOW/MODIFY/需求编号-需求说明.md文件，如果本次修改不涉及code/RK3588/lidar-code工程修改，退出本流程
+2）如果提示词中给出了lidar-code编译服务器IP地址，使用提示提给定的IP地址，否则使用默认IP：172.16.3.183
+3）检查lidar-code编译服务器是否可以ping通，例如：ping 172.16.3.183，如果ping不通，本次lidar-code编译结束；
+4）检查WORKFLOW/MODIFY/需求编号-需求说明.md文件中描述的lidar-code代码修改文件，将本地工程code/RK3588/lidar-code涉及的源码修改拷贝到编译服务器；
+   拷贝命令：scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 源文件 root@编译服务器IP:目的文件
+   拷贝示例：scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 code/RK3588/lidar-code/src/fjslam_api/src/alg_part.cpp root@172.16.3.183:/home/loe.li/R2112_V10F/RK3588/lidar-code/src/fjslam_api/src/alg_part.cpp
+5）登入编译服务器：ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@编译服务器IP
+   登入示例：ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@172.16.3.183
+6）执行如下命令进入编译目录：cd /home/loe.li/R2112_V10F/RK3588/lidar-code
+7）./fj_build.sh
+8）选择41，输入回车启动编译
+9）如果编译失败，自动分析解决编译问题后，重新编译
+10）等待编译完成，生成文件：./install/lib/fjslam_api/fjslam_api_node
+11）将生成的fjslam_api_node拷贝到目录：code/output/年-月日-时分/RK3588/
+   拷贝命令：scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@编译服务器IP:源文件 code/output/年-月日-时分/RK3588/
+   拷贝示例：scp -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@172.16.3.183:/home/loe.li/R2112_V10F/RK3588/lidar-code/install/lib/fjslam_api/fjslam_api_node code/output/年-月日-时分/RK3588/
+
+场景一：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/RK3588/io_services目录代码有修改时
+1）执行算法板编译技能1
+2）执行算法板编译技能2
+3）执行算法板编译技能3
+
+场景二：检查提供的WORKFLOW/MODIFY/编号-需求描述.md，如果code/RK3588/io_services目录代码没有修改，但是code/RK3588/rootfs_data目录有代码修改时
+1）执行算法板编译技能2
+2）执行算法板编译技能3

@@ -1,0 +1,25 @@
+【需求背景】
+1）当前已经实现通过手簿App升级rk3588 deb应用软件包的升级逻辑，且这套流程已经开发并跑通；
+
+【需求描述】
+基于当前rk3588应用deb软件升级的流程，最大化复用当前代码逻辑，再增加rk3588 linux内核img的升级逻辑
+
+【方案约束】
+1）查阅接口板fj_service工程，充分理解当前rk3588 deb包的升级实现；
+   当前工程的rk3588 deb包存放在路径：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/ota/firmware/RK3588/fj-a4-r2112-202603051730-v1.0.4.1-1ad973bfd496805aa70d4606cca3a1a4.deb
+2）最小化改动，尽量复用现有软件流程；
+3）需要升级的rk3588 linux驱动img包：code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/ota/firmware/RK3588/a4-v10-r2112-v1.0.1-202602111711-8c0705e33-454ee921d40ba6ea494f07277221018a.img
+4）rk3588算法板linux img包升级流程如下：
+   a）接口板检查共享目录/data/mmc2/rk3588_share下是否存在a4-v10-r2112-版本号-日期-*.img文件
+   b）场景一：如果检查没有时，启动升级流程；
+      场景二：如果有1个时，对比/data/etc/ota/firmware/RK3588目录和/data/mmc2/rk3588_share目录下的a4-v10-r2112-版本号-日期-*.img文件是否一致？如果一致时退出本次升级，不一致时，删掉/data/mmc2/rk3588_share目录下的文件后启动升级流程；
+      场景三：如果有2个及以上时，删掉/data/mmc2/rk3588_share目录下的所有a4-v10-r2112-版本号-日期-*.img文件，启动升级流程；
+   c）拷贝/data/etc/ota/firmware/RK3588目录下的a4-v10-r2112-版本号-日期-*.img文件到/data/mmc2/rk3588_share目录；
+   d）接口板通过板间串口发送命令通知算法板启动升级，命令字中带img固件名称；
+   e）算法板收到升级命令后，检查共享目录下img升级包是否存在，不存在时异常退出并返回失败结果给接口板；如果存在，MD5校验文件完整性，校验失败后停止升级并返回失败结果给接口板；
+      说明：文件名a4-v10-r2112-v1.0.2-202602111711-8c0705e33-454ee921d40ba6ea494f07277221018a.img中的454ee921d40ba6ea494f07277221018a即为MD5值；
+   f）将img文件拷贝到/userdata/update.img，注意共享目录下的文件名不变，用于下次做版本检查；
+   g）执行升级命令：update ota /userdata/update.img
+      说明：这个升级命令结束后不会自动重启算法板，需要在deb和img都升级结束后再执行reboot -f重启算法板
+5）算法板linux内核img包文件名称以实际文件为准，不要写死；
+6）接口板升级完算法板应用deb包之后，需要将/data/mmc2/rk3588_share共享目录下的deb应用升级包全部删除；

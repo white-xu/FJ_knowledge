@@ -1,0 +1,4 @@
+interface:
+  display_name: "PRD To VCU Solution"
+  short_description: "Turn spray PRDs into VCU-side solution documents."
+  default_prompt: "Use $spr-prd-to-vcu-solution to analyze this PRD and draft a VCU software solution document."

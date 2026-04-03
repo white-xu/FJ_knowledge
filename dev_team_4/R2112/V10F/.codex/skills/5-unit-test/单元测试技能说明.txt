@@ -1,0 +1,33 @@
+1 调试环境说明
+1）接口板与算法板通过网口直连，算法板IP: 10.33.68.254 netmask：255.255.255.0
+2）接口板开机后自动开启wifi热点，wifi IP：192.168.3.2 netmask：255.255.255.0
+3）电脑开启wifi模块，搜索并连接上接口板的wifi热点，wifi名称需要在提示词中提供；
+
+2 接口板登入方法
+1）按照提示词中提到的wifi热点名称，连接接口板热点，wifi密码：12345678，如果连接失败，本操作结束；
+2）检查是否可以ping通接口板IP地址，ping 192.168.3.2，如果无法ping通，本次操作结束；
+3）adb devices检查是否有设备，如果没有，执行adb connect 192.168.3.2:5555
+4）adb shell
+输入用户名密码：root/oelinux123
+
+3 算法板登入方法
+1）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+2）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本次操作结束；
+3）ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@10.33.68.254
+
+4 接口板日志路径
+在接口板上执行命令：DAYS=$(($(date +%s) / 86400))
+/data/etc/fjservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/fj_service.loghaod
+/data/etc/keyservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/keyservice.log
+/data/etc/uiservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/ui_service.log
+/data/etc/camservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/camservice.log
+/data/etc/btservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/btservice.log
+/data/etc/init.d/S30BoardInit   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/S30BoardInit.log
+/data/etc/init.d/S31ttyInit.sh  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/S31ttyInit.log
+/data/etc/ota/firmwareUpdate.sh 日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/ota.log
+
+5）算法板日志路径
+/usr/local/bin/io_services 日志：/tmp/io_services.WARNING /tmp/io_services.INFO /tmp/io_services.ERROR 
+/fjslam_lib/fjslam_alg/lib/fjslam_api/fjslam_api_node 日志：/fjslam_lib/ipc/lidarapp_log.txt
+

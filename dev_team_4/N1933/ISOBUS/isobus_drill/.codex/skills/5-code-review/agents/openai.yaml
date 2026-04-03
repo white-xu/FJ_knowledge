@@ -1,0 +1,4 @@
+interface:
+  display_name: "5 Code Review"
+  short_description: "Review drill changes before build or merge."
+  default_prompt: "Use $5-code-review to review ISOBUS drill changes against the approved design and project rules."

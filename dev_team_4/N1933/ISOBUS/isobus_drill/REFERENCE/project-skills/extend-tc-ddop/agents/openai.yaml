@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extend TC DDOP"
+  short_description: "Change DDOP, DDI mapping, sections, and TC callbacks."
+  default_prompt: "Use $extend-tc-ddop to modify TC DDOP structure or TC callback behavior in the ISOBUS drill project."

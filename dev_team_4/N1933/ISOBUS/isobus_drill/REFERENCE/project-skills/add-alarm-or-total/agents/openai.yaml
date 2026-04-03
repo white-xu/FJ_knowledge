@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Alarm Or Total"
+  short_description: "Extend alarms, totals, and status reporting in VT or TC."
+  default_prompt: "Use $add-alarm-or-total to add or modify alarms, totals, or status reporting in the ISOBUS drill project."

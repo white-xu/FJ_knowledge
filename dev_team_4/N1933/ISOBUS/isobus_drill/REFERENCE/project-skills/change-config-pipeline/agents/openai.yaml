@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change Config Pipeline"
+  short_description: "Add or change config flow across DFV, EEPROM, VT, and control."
+  default_prompt: "Use $change-config-pipeline to add or modify a configuration field through the ISOBUS drill stack."

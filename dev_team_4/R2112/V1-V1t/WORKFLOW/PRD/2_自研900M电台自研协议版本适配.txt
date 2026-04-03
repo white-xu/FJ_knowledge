@@ -1,0 +1,24 @@
+按下面的语句配置电台，主从模式/空中波特率/发射功率/协议，需要动态修改后在配置，Config_init_file.c 定义PN对应的设备类型字段为5，重新定义函数接口，基站模式为主机，Work_POW大于等于3时为高功率，不改变现有的代码框架
+    /**< 配置协议*/
+    sprintf((char*)FJ_900M_xxxx[7], "%s", (char*)RadioStation.RS_Param.RS_Protocol);
+
+    /**< 配置接收频率*/
+    sprintf((char*)FJ_900M_xxxx[8], "%s", (char*)RadioStation.RS_Param.RS_RX_CH_Rate);
+
+    /**< 配置发送频率*/
+    sprintf((char*)FJ_900M_xxxx[9], "%s", (char*)RadioStation.RS_Param.RS_TX_CH_Rate);
+
+uint8_t FJ_900M_xxxx[][50]=
+{
+    "ATS101=", // 0:主机  2:从机
+    "ATS103=", // 空中波特率 0-172800;1-115200;2-9600;3-230400;4-19200;5-460800;6-921600;7-38400;8-57600
+    "ATS104=0x123\r\n", // 网络地址
+    "ATS105=1\r\n", // 本机ID
+    "ATS108=", // 发射功率 L H
+    "ATS133=0\r\n", // 传输模式
+    "ATS140=255\r\n", // 目标ID
+    "ATS186=", // 协议
+    "ATP0=00 410.000 410.000\r\n", // 接收频率
+    "ATP0=00 410.000 410.000\r\n", // 发送频率
+    "AT&W\r\n",
+};

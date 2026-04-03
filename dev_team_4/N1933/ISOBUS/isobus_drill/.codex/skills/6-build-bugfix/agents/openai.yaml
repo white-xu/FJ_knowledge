@@ -1,0 +1,4 @@
+interface:
+  display_name: "6 Build Bugfix"
+  short_description: "Handle build failures and MCU bugfix loop."
+  default_prompt: "Use $6-build-bugfix to compile ISOBUS drill changes and close build or MCU bug issues."

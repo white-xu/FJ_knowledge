@@ -1,0 +1,4 @@
+interface:
+  display_name: "4 Code Implementation"
+  short_description: "Implement drill changes from approved design."
+  default_prompt: "Use $4-code-implementation to implement an approved ISOBUS drill design with project docs and local skills."

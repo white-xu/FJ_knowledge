@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add VT Page"
+  short_description: "Add or modify a VT page in the ISOBUS drill project."
+  default_prompt: "Use $add-vt-page to add or adjust a VT page in the ISOBUS drill project."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "VCU Log Analysis"
+  short_description: "Analyze VCU serial logs with symptoms, version, and CAN context."
+  default_prompt: "Use $vcu-log-analysis to analyze a VCU serial log and produce findings, evidence, timing, and next logs to collect."
