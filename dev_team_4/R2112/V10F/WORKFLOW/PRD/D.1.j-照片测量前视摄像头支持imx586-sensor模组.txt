@@ -1,0 +1,16 @@
+【需求背景】
+1）当前算法板连接了三个摄像头，一个前视+两个双目，前视摄像头型号：sc132gs，双目摄像头型号：imx586
+
+【需求描述】
+需要将算法板的前视摄像头sc132gs替换为imx586，摄像头连接信号pin to pin保持不变
+
+【方案约束】
+1）最小化改动，尽量复用现有软件流程；
+2）RK3588 SDK平台关于camera驱动适配的介绍：DATASHEET/RK3588/rk3588_docs/docs/cn/Linux/Camera
+3）IMX586 sensor手册文档目录：DATASHEET/Camera/imx586
+4）linux内核驱动代码工程目录：/mnt/sdb1/code_0319/linux5.10-release-v1.4.0-20231220
+5）应用层gstreamer取流代码：
+   code/RK3588_V1.1/s2_video_capture
+   code/RK3588_V1.1/s2_video_client
+6）分析可否将双目摄像头imx586驱动移植并替换掉前视sc132gs驱动上；
+7）输出一份可行的plan计划文档；

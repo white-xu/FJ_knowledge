@@ -1,0 +1,4 @@
+interface:
+  display_name: "7-bug-fix"
+  short_description: "Locate R2112 bugs from logs, code, and symptoms"
+  default_prompt: "Use $7-bug-fix to analyze this R2112 issue from the observed symptoms, related logs, and code paths, then provide the root cause and fix suggestions."

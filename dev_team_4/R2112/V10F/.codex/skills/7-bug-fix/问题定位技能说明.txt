@@ -1,0 +1,64 @@
+【项目说明】
+1）接口板与算法板通过网口直连，算法板IP: 10.33.68.254 netmask：255.255.255.0，接口板IP：10.33.68.252 netmask：255.255.255.0
+2）接口板开机后自动开启wifi热点，wifi IP：192.168.3.2 netmask：255.255.255.0
+3）电脑开启wifi模块，搜索并连接上接口板的wifi热点，wifi名称需要在提示词中提供；
+
+【环境登入】
+- 接口板
+1）按照提示词中提到的wifi热点名称，连接接口板热点，wifi密码：12345678，如果连接失败，本操作结束；
+2）检查是否可以ping通接口板IP地址，ping 192.168.3.2，如果无法ping通，本次操作结束；
+3）adb devices检查是否有设备，如果没有，执行adb connect 192.168.3.2:5555
+4）adb shell
+
+- 算法板
+1）添加本机到算法板的路由配置，sudo密码：Fj123456
+sudo ip route add 10.33.68.0/24 via 192.168.3.2
+2）检查是否可以ping通算法板IP地址，ping 10.33.68.254，如果无法ping通，本次操作结束；
+3）ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@10.33.68.254
+
+【日志信息】
+- 接口板
+1）/data/etc/fjservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/fj_service.loghaod
+2）/data/etc/keyservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/keyservice.log
+3）/data/etc/uiservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/ui_service.log
+4）/data/etc/camservice  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/camservice.log
+5）/data/etc/btservice   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/btservice.log
+6）/data/etc/init.d/S30BoardInit   日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/S30BoardInit.log
+7）/data/etc/init.d/S31ttyInit.sh  日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/S31ttyInit.log
+8）/data/etc/ota/firmwareUpdate.sh 日志：/data/mmc2/log/`date +"%Y%m%d"`-${DAYS}"/ota.log
+说明：DAYS=$(($(date +%s) / 86400))
+
+- 算法板
+1）/usr/local/bin/io_services 日志：/tmp/io_services.WARNING /tmp/io_services.INFO /tmp/io_services.ERROR 
+2）/fjslam_lib/fjslam_alg/lib/fjslam_api/fjslam_api_node 日志：/fjslam_lib/ipc/lidarapp_log.txt
+
+【代码路径】
+- 接口板
+1）存放在本地电脑
+- 存放路径：/mnt/sdb1/knowledge-base/dev_team_4/R2112/V10F/code/
+2）SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice
+- 主要功能：接口板主业务逻辑
+3）SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/camera-sdk-demo
+- 主要功能：前视底视摄像头取流逻辑
+4）SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/uiservice
+- 主要功能：QT界面显示逻辑
+5）SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/kernel/msm-5.4/drivers/char/fj_ker.c
+- 主要功能：前视摄像头从模式信号触发逻辑
+6）SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/kernel/msm-5.4/drivers/spi/spi2tty/ch9434.c
+- 主要功能：ch9434 spi转串口芯片驱动
+
+- 算法板
+1）存放在linux服务器，登入方式：ssh -i /home/fj/code/R2112_V10F/rk3588_id_rsa.release -P 1922 root@172.16.3.183
+- 存放路径：/mnt/nvme0n1/knowledge-base/dev_team_4/R2112/V10F/code/
+2）RK3588/io_services
+- 主要功能：智能风扇控制/外部存储管理/硬件版本检测/电源管理/WiFi-MCU同步/主机状态上报
+3）RK3588_V1.1/lidar-code
+- 主要功能：应用软件
+4）RK3588_V1.1/rootfs-data
+- 主要功能：负责应用deb软件打包
+
+【调试说明】
+1）充分理解接口板和算法板的代码实现逻辑
+2）基于问题现象，分析对应的日志信息
+3）结合异常日志和代码，分析异常点
+4）基于异常点给出详细的修复措施

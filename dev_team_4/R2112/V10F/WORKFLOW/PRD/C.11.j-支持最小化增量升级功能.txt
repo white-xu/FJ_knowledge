@@ -1,0 +1,19 @@
+【需求描述】
+在调用./fj_build.sh脚本针对接口板ota升级文件打包时，可以输入以前上次提交commit的md5值，通过判断上次的提交到当前最新代码，只将已修改的部分打包到etc.tar.gz文件
+
+【方案约束】
+1. 请充分理解code/SC206E/r2112_receiver_2.0/fj_build.sh脚本输入42后的打包流程；
+2. 请充分理解code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/etc/ota/firmwareUpdate.sh脚本升级逻辑；
+3. 新的打包命令在code/SC206E/r2112_receiver_2.0/fj_build.sh脚本中增加90命令选项
+4. 打包过程中需要用户输入上一次提交的Git commit hash值，并做合法性校验；
+5. 最小ota升级包与正常ota升级包需要通过文件名做好区分，最小ota升级包升级时，只需要将下载并解压出来的ota升级文件覆盖到环境/data/etc/目录即可；
+6. 将最小升级包升级到运行态目录 `/data/etc/`后，需要更新/etc/etc.tar.gz文件，最后重启设备；
+7. 检查文件code/SC206E/r2112_receiver_2.0/quectel_sdk/qcm2290_linux_r60_r004/src/quectel-app/example/fjservice/Makefile_so，如下可执行文件只有在对应的源文件有修改时才更新；
+etc/keyservice
+etc/ota/firmware/RTK/um980/um980_update
+etc/ota/firmware/RTK/k803/k803_update
+etc/ota/firmware/IMU/fss_download
+etc/ota/firmware/RADIO/hx/hx_download
+etc/ota/firmware/RTK/x5/x5_update
+etc/ota/firmware/LASER/laser_download
+8. 请充分理解fj_build.sh打包脚本后，在编译最小化ota包时，同样区分V10和V100，90编译V10，91编译V100
