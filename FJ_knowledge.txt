@@ -1,0 +1,12 @@
+isobus vcu、J1939 vcu
+
+knowledge-base skillhub
+
+git协作开发
+
+jira单子[http://192.168.32.71:8080/secure/Dashboard.jspa]
+
+SonarQube
+
+周报 OKR 嵌入式团队组织规范与技术方案 VCUX·OTA软件方案 PRD（drill precision·planter grader) vcu软件版本管理&认为排期表
+360全景环视系统网口/AHD口老化测试 精准喷洒项目比例阀流量控制算法优化
